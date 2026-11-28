@@ -245,3 +245,12 @@
     margin-right: 0;
   }
 }
+
+/* Новое оформление: нажатая строка подсвечивается целиком, вместе с кнопкой календаря. */
+:global(:root[data-style='bank']) .main:active {
+  background: transparent;
+}
+
+:global(:root[data-style='bank']) .content:has(.main:active) {
+  background: color-mix(in srgb, var(--label) 8%, var(--surface));
+}

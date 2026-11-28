@@ -50,7 +50,7 @@
 
 :root[data-style='bank'] .chip {
   border-color: transparent;
-  background: var(--surface-2);
+  background: var(--surface-3);
 }
 
 :root[data-style='bank'] .chip[aria-pressed='true'] {

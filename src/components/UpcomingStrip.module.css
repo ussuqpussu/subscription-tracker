@@ -31,7 +31,7 @@
   display: flex;
   gap: 10px;
   margin: 0;
-  padding: 0 18px 0 0;
+  padding: 0;
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -98,4 +98,10 @@
 
 .tile[data-lamp='red'] .meta {
   color: var(--text-red);
+}
+
+/* Правое поле в конце ленты: padding-right у прокручиваемого flex-контейнера браузеры теряют. */
+.strip::after {
+  content: '';
+  flex: 0 0 8px;
 }

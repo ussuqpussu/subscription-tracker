@@ -60,3 +60,8 @@
   min-height: 32px;
   padding: 0 6px;
 }
+
+/* Новое оформление: бегунок — плоская плашка без бликов и кромки. */
+:global(:root[data-style='bank']) .thumb {
+  box-shadow: none;
+}

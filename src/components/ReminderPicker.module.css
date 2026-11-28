@@ -1,5 +1,7 @@
 .picker {
   display: grid;
+  /* Колонка не шире карточки: иначе поле с кнопкой «Добавить» вылезает за правый край. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 14px 16px;
 }
@@ -65,4 +67,9 @@
 .summary {
   color: var(--label-secondary);
   font-size: 0.8125rem;
+}
+
+:global(:root[data-style='bank']) .add {
+  border: 0;
+  background: var(--surface-3);
 }
