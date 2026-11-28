@@ -1,7 +1,7 @@
 .card {
   display: grid;
   gap: 14px;
-  padding: 18px 0 18px 18px;
+  padding: 18px;
   border-radius: var(--radius-card);
   background: var(--surface);
 }
@@ -9,7 +9,6 @@
 .header {
   display: flex;
   align-items: center;
-  padding-right: 18px;
 }
 
 .title {
@@ -100,8 +99,7 @@
   color: var(--text-red);
 }
 
-/* Правое поле в конце ленты: padding-right у прокручиваемого flex-контейнера браузеры теряют. */
-.strip::after {
-  content: '';
-  flex: 0 0 8px;
+/* Лента прокручивается внутри полей карточки: слева и справа всегда одинаковый отступ. */
+.strip {
+  border-radius: 18px;
 }
