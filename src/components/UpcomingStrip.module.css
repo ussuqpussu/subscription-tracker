@@ -1,0 +1,101 @@
+.card {
+  display: grid;
+  gap: 14px;
+  padding: 18px 0 18px 18px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  padding-right: 18px;
+}
+
+.title {
+  flex: 1;
+  font-family: var(--font-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.all {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font-size: 1.0625rem;
+}
+
+.strip {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0 18px 0 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 0;
+  scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  width: 124px;
+  height: 116px;
+  padding: 12px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface-2);
+  color: var(--label);
+  text-align: left;
+  transition: transform 0.18s var(--ease-out);
+  --logo-size: 40px;
+}
+
+.tile:active {
+  transform: scale(0.96);
+}
+
+.tile[data-lamp='red'] {
+  background: color-mix(in srgb, var(--red) 24%, var(--surface));
+}
+
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  overflow: hidden;
+  color: var(--label-secondary);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile[data-lamp='red'] .meta {
+  color: var(--text-red);
+}

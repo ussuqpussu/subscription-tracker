@@ -4,7 +4,10 @@ import { makeDate } from '../utils/dateUtils'
 import { formatMoney, formatMonthShort, formatMonthYear, formatPaymentCount } from '../utils/format'
 import type { Rates } from '../utils/rates'
 import { getCategoryShares, getSpent, getTips, type CategoryShare } from '../utils/stats'
+import type { UiStyle } from '../constants'
 import type { Subscription } from '../types'
+import { getMonthlyTotalRub } from '../utils/rates'
+import { isActive } from '../utils/subscriptionUtils'
 import styles from './StatsView.module.css'
 
 /** Цвета долей: повторяются по кругу, если категорий больше. */
@@ -14,10 +17,12 @@ interface StatsViewProps {
   subscriptions: readonly Subscription[]
   today: Date
   rates: Rates | null
+  uiStyle?: UiStyle
 }
 
 /** Статистика: на что уходят деньги, сколько оплачено и что стоит проверить. */
-export function StatsView({ subscriptions, today, rates }: StatsViewProps) {
+export function StatsView({ subscriptions, today, rates, uiStyle = 'glass' }: StatsViewProps) {
+  const bank = uiStyle === 'bank'
   const shares = getCategoryShares(subscriptions, rates)
   const tips = getTips(subscriptions, today, rates)
   const monthStart = makeDate(today.getFullYear(), today.getMonth(), 1)
@@ -44,6 +49,30 @@ export function StatsView({ subscriptions, today, rates }: StatsViewProps) {
   return (
     <section className={styles.view} aria-label="Статистика">
       <div className={styles.body}>
+          {bank && (
+            <>
+              <h1 className={styles.pageTitle}>Статистика</h1>
+              <section className={`card ${styles.card}`} aria-labelledby="stats-month">
+                <h3 id="stats-month" className={styles.summaryLabel}>
+                  Траты за {formatMonthYear(today).split(' ')[0].toLowerCase()}
+                </h3>
+                <p className={`tabular ${styles.summaryValue}`}>
+                  {formatMoney(getMonthlyTotalRub(subscriptions, rates).amount, 'RUB')}
+                </p>
+                <p className={styles.summaryNote}>
+                  {formatMoney(getMonthlyTotalRub(subscriptions, rates).amount * 12, 'RUB')} в год ·{' '}
+                  {subscriptions.filter(isActive).length} активных
+                </p>
+                {segments.length > 0 && (
+                  <div className={styles.shareBar} aria-hidden="true">
+                    {segments.map((segment) => (
+                      <span key={segment.category} style={{ flexGrow: segment.share, background: segment.color }} />
+                    ))}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
           <section className={`card ${styles.card}`} aria-labelledby="stats-spent">
             <h3 id="stats-spent" className={styles.cardTitle}>
               Оплачено
@@ -131,6 +160,11 @@ export function StatsView({ subscriptions, today, rates }: StatsViewProps) {
                   <li key={segment.category} className={styles.legendItem}>
                     <span className={styles.dot} style={{ background: segment.color }} aria-hidden="true" />
                     <span className={styles.legendName}>{segment.category}</span>
+                    {bank && (
+                      <span className={styles.legendBar} aria-hidden="true">
+                        <span style={{ width: `${segment.share * 100}%`, background: segment.color }} />
+                      </span>
+                    )}
                     <span className={`tabular ${styles.legendValue}`}>
                       {formatMoney(segment.amount, 'RUB')} · {Math.round(segment.share * 100)}%
                     </span>

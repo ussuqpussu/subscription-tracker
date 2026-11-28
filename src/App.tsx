@@ -7,8 +7,10 @@ import { CalendarView } from './components/CalendarView'
 import { ConfirmSheet, type ConfirmRequest } from './components/ConfirmSheet'
 import { EmptyState } from './components/EmptyState'
 import { FiltersSheet } from './components/FiltersSheet'
+import { HomeHeader } from './components/HomeHeader'
 import {
   AppearanceIcon,
+  BellIcon,
   ArrowDownDocIcon,
   ArrowUpDocIcon,
   CalendarPlusIcon,
@@ -16,16 +18,20 @@ import {
   TrashIcon,
 } from './components/icons'
 import type { MenuItem } from './components/MoreMenu'
+import { MoreView } from './components/MoreView'
 import { NavBar } from './components/NavBar'
 import { NextPayment } from './components/NextPayment'
 import { NotificationsSheet, type PushMessage } from './components/NotificationsSheet'
 import { SearchField } from './components/SearchField'
+import { SpendHero } from './components/SpendHero'
 import { StatsView } from './components/StatsView'
 import { SyncSheet, type SyncMessage } from './components/SyncSheet'
 import { SubscriptionForm, type SubscriptionValue } from './components/SubscriptionForm'
 import { SubscriptionList } from './components/SubscriptionList'
 import { SummaryBar } from './components/SummaryBar'
+import { TabBar } from './components/TabBar'
 import { Toast, type ToastMessage } from './components/Toast'
+import { UpcomingStrip } from './components/UpcomingStrip'
 import {
   ACCENT_KEY,
   DEFAULT_ACCENT,
@@ -34,8 +40,10 @@ import {
   REMINDER_SETTINGS_KEY,
   STORAGE_KEY,
   THEME_KEY,
+  UI_STYLE_KEY,
   type AccentId,
   type ThemeMode,
+  type UiStyle,
 } from './constants'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { usePushSync } from './hooks/usePushSync'
@@ -50,7 +58,15 @@ import { shareOrDownload, type ShareFile } from './utils/fileShare'
 import { formatDate, formatSubscriptionCount } from './utils/format'
 import { createAllSubscriptionsIcs, createSubscriptionIcs, icsFileName } from './utils/icsUtils'
 import { createId } from './utils/id'
-import { applyAccent, applyTheme, parseAccentId, parseThemeMode, watchSystemTheme } from './utils/theme'
+import {
+  applyAccent,
+  applyTheme,
+  applyUiStyle,
+  parseAccentId,
+  parseThemeMode,
+  parseUiStyle,
+  watchSystemTheme,
+} from './utils/theme'
 import {
   disablePush,
   enablePush,
@@ -100,6 +116,7 @@ export default function App() {
   const [hideAmounts, setHideAmounts] = useLocalStorage(HIDE_AMOUNTS_KEY, false, parseStoredFlag)
   const [theme, setTheme] = useLocalStorage<ThemeMode>(THEME_KEY, 'auto', parseThemeMode)
   const [accent, setAccent] = useLocalStorage<AccentId>(ACCENT_KEY, DEFAULT_ACCENT, parseAccentId)
+  const [uiStyle, setUiStyle] = useLocalStorage<UiStyle>(UI_STYLE_KEY, parseUiStyle(undefined), parseUiStyle)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -129,6 +146,7 @@ export default function App() {
   // Оформление ставится до отрисовки, иначе первый кадр успевает мигнуть чужой темой.
   useLayoutEffect(() => applyTheme(theme), [theme])
   useLayoutEffect(() => applyAccent(accent), [accent])
+  useLayoutEffect(() => applyUiStyle(uiStyle), [uiStyle])
   // В режиме «Авто» цвет строки состояния должен меняться вместе с системной темой.
   useEffect(() => (theme === 'auto' ? watchSystemTheme(() => applyTheme('auto')) : undefined), [theme])
 
@@ -429,33 +447,93 @@ export default function App() {
   ]
 
   const openCreate = () => setEditor({ mode: 'create' })
+  const openEdit = (subscription: Subscription) => setEditor({ mode: 'edit', id: subscription.id })
+
+  const bank = uiStyle === 'bank'
+  // «Ещё» есть только в новом оформлении; в старом на его месте главная.
+  const currentTab: AppTab = !bank && tab === 'more' ? 'home' : tab
+  const showEmpty = subscriptions.length === 0 && !(bank && currentTab === 'more')
+  const moreItems: MenuItem[] = [
+    { id: 'notifications', label: 'Уведомления', icon: <BellIcon />, onSelect: openNotifications },
+    ...menuItems,
+  ]
+
+  const subscriptionList =
+    visibleSubscriptions.length === 0 ? (
+      <EmptyState variant="filtered" onAction={resetFilters} />
+    ) : (
+      <SubscriptionList
+        subscriptions={visibleSubscriptions}
+        today={today}
+        onEdit={openEdit}
+        onExport={handleExport}
+        onMarkPaid={handleMarkPaid}
+        onDelete={requestDelete}
+        onFilters={() => setFiltersOpen(true)}
+        filtersActive={filtersActive}
+      />
+    )
+  const backupReminder = needsBackup && (
+    <BackupReminder
+      onBackup={handleBackup}
+      onSnooze={() => setLastBackupAt(Date.now() - BACKUP_REMINDER_MS + BACKUP_SNOOZE_MS)}
+    />
+  )
 
   return (
     <>
-      <NavBar title="Подписки" menuItems={menuItems} onBellClick={openNotifications} />
+      {!bank ? (
+        <NavBar title="Подписки" menuItems={menuItems} onBellClick={openNotifications} />
+      ) : currentTab === 'home' && subscriptions.length > 0 ? (
+        <HomeHeader
+          query={searchQuery}
+          onQueryChange={setSearchQuery}
+          badge={overdueCount}
+          onBellClick={openNotifications}
+        />
+      ) : (
+        <div className={styles.safeTop} aria-hidden="true" />
+      )}
 
       <main className={styles.main}>
-        {subscriptions.length === 0 ? (
+        {showEmpty ? (
           <EmptyState variant="empty" onAction={openCreate} />
-        ) : tab === 'stats' ? (
-          <StatsView subscriptions={subscriptions} today={today} rates={rates} />
-        ) : tab === 'calendar' ? (
+        ) : bank && currentTab === 'more' ? (
+          <MoreView items={moreItems} />
+        ) : currentTab === 'stats' ? (
+          <StatsView subscriptions={subscriptions} today={today} rates={rates} uiStyle={uiStyle} />
+        ) : currentTab === 'calendar' ? (
           <CalendarView
             subscriptions={subscriptions}
             today={today}
             rates={rates}
             hidden={hideAmounts}
-            onOpen={(subscription) => setEditor({ mode: 'edit', id: subscription.id })}
+            onOpen={openEdit}
             onMarkPaid={handleMarkPaid}
+            onExportAll={bank ? handleExportAll : undefined}
           />
+        ) : bank ? (
+          <>
+            <SpendHero
+              subscriptions={subscriptions}
+              today={today}
+              rates={rates}
+              hidden={hideAmounts}
+              onToggleHidden={() => setHideAmounts((value) => !value)}
+            />
+            <UpcomingStrip
+              subscriptions={subscriptions}
+              today={today}
+              hidden={hideAmounts}
+              onOpen={openEdit}
+              onShowAll={() => setTab('calendar')}
+            />
+            {backupReminder}
+            {subscriptionList}
+          </>
         ) : (
           <>
-            {needsBackup && (
-              <BackupReminder
-                onBackup={handleBackup}
-                onSnooze={() => setLastBackupAt(Date.now() - BACKUP_REMINDER_MS + BACKUP_SNOOZE_MS)}
-              />
-            )}
+            {backupReminder}
             <SummaryBar
               subscriptions={subscriptions}
               today={today}
@@ -463,32 +541,18 @@ export default function App() {
               hidden={hideAmounts}
               onToggleHidden={() => setHideAmounts((value) => !value)}
             />
-            <NextPayment
-              subscriptions={subscriptions}
-              today={today}
-              hidden={hideAmounts}
-              onOpen={(subscription) => setEditor({ mode: 'edit', id: subscription.id })}
-            />
+            <NextPayment subscriptions={subscriptions} today={today} hidden={hideAmounts} onOpen={openEdit} />
             {subscriptions.length >= 6 && <SearchField value={searchQuery} onChange={setSearchQuery} />}
-            {visibleSubscriptions.length === 0 ? (
-              <EmptyState variant="filtered" onAction={resetFilters} />
-            ) : (
-              <SubscriptionList
-                subscriptions={visibleSubscriptions}
-                today={today}
-                onEdit={(subscription) => setEditor({ mode: 'edit', id: subscription.id })}
-                onExport={handleExport}
-                onMarkPaid={handleMarkPaid}
-                onDelete={requestDelete}
-                onFilters={() => setFiltersOpen(true)}
-                filtersActive={filtersActive}
-              />
-            )}
+            {subscriptionList}
           </>
         )}
       </main>
 
-      <BottomBar tab={subscriptions.length > 0 ? tab : null} onTabChange={setTab} onAdd={openCreate} />
+      {bank ? (
+        <TabBar tab={currentTab} empty={subscriptions.length === 0} onTabChange={setTab} onAdd={openCreate} />
+      ) : (
+        <BottomBar tab={subscriptions.length > 0 ? currentTab : null} onTabChange={setTab} onAdd={openCreate} />
+      )}
 
       <SubscriptionForm
         open={formOpen}
@@ -533,6 +597,8 @@ export default function App() {
         onThemeChange={setTheme}
         accent={accent}
         onAccentChange={setAccent}
+        uiStyle={uiStyle}
+        onUiStyleChange={setUiStyle}
       />
       <SyncSheet
         open={syncOpen}

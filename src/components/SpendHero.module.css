@@ -1,0 +1,93 @@
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 0 4px;
+  text-align: center;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.title {
+  color: var(--label-secondary);
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.eye {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--label-secondary);
+}
+
+.eye svg {
+  width: 18px;
+  height: 18px;
+}
+
+.total {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  font-family: var(--font-rounded);
+  font-size: clamp(2.5rem, 11vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.yearly {
+  color: var(--label-secondary);
+  font-size: 0.9375rem;
+}
+
+.empty {
+  padding: 12px 0;
+  color: var(--label-secondary);
+  font-size: 1.0625rem;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--label);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.overdue {
+  color: var(--text-red);
+}
+
+.note {
+  max-width: 32ch;
+  margin-top: 8px;
+  color: var(--label-secondary);
+  font-size: 0.8125rem;
+}

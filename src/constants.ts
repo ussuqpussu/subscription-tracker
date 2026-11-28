@@ -19,6 +19,13 @@ export const ACCENT_KEY = 'subscription-tracker:accent'
 
 export type ThemeMode = 'auto' | 'light' | 'dark'
 
+/** Стиль оформления: «bank» — плоские карточки как в банковском приложении, «glass» — прежнее жидкое стекло. */
+export const UI_STYLE_KEY = 'subscription-tracker:style'
+
+export type UiStyle = 'bank' | 'glass'
+
+export const DEFAULT_UI_STYLE: UiStyle = 'bank'
+
 export type AccentId = 'peach' | 'mint' | 'dusk' | 'lime' | 'sky' | 'garnet' | 'ocean' | 'sand' | 'graphite'
 
 export interface AccentPalette {

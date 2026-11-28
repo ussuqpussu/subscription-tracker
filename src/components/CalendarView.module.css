@@ -322,3 +322,94 @@
     font-size: 0.9375rem;
   }
 }
+
+/* ===== Новое оформление («bank»): заголовок, календарь в одной карточке, плитки итогов ===== */
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px 0;
+}
+
+.pageTitle {
+  flex: 1;
+  font-size: 2.125rem;
+  font-weight: 700;
+}
+
+.export {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.export:active {
+  background: var(--accent-pressed);
+}
+
+.export svg {
+  width: 18px;
+  height: 18px;
+}
+
+:global(:root[data-style='bank']) .header {
+  position: static;
+  padding: 10px;
+  background: var(--surface);
+}
+
+:global(:root[data-style='bank']) .header[data-mode='month'] {
+  margin-bottom: -16px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+:global(:root[data-style='bank']) .header[data-mode='list'] {
+  border-radius: var(--radius-card);
+}
+
+:global(:root[data-style='bank']) .sheet {
+  padding: 4px 10px 14px;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--surface);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.tile {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.tileLabel {
+  color: var(--label-secondary);
+  font-size: 0.9375rem;
+  text-transform: capitalize;
+}
+
+.tileValue {
+  font-family: var(--font-rounded);
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+
+.tileNote {
+  color: var(--label-secondary);
+  font-size: 0.8125rem;
+}

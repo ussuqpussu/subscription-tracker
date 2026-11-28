@@ -4,7 +4,7 @@ import { animateSpring, MOVE_SPRING } from '../utils/spring'
 import styles from './BottomBar.module.css'
 import { CalendarIcon, ChartIcon, ListIcon, PlusIcon } from './icons'
 
-export type AppTab = 'home' | 'stats' | 'calendar'
+export type AppTab = 'home' | 'stats' | 'calendar' | 'more'
 
 const TABS: readonly { value: AppTab; label: string; icon: ReactNode }[] = [
   { value: 'home', label: 'Главная', icon: <ListIcon /> },

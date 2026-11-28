@@ -65,3 +65,29 @@
   list-style: none;
   overflow: hidden;
 }
+
+/* Новое оформление: заголовок и строки в одной карточке. */
+:global(:root[data-style='bank']) .section {
+  gap: 4px;
+  padding-top: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+:global(:root[data-style='bank']) .header {
+  padding: 0 14px 0 18px;
+}
+
+:global(:root[data-style='bank']) .title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+:global(:root[data-style='bank']) .count {
+  font-size: 1rem;
+}
+
+:global(:root[data-style='bank']) .list {
+  border-radius: 0;
+}

@@ -555,7 +555,7 @@ function FormContent({
 
 function Group({ title, titleId, children }: { title?: string; titleId?: string; children: ReactNode }) {
   return (
-    <section className={styles.section}>
+    <section className={styles.section} data-group={title}>
       {title && (
         <h3 id={titleId} className={styles.groupTitle}>
           {title}

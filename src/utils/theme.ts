@@ -1,4 +1,4 @@
-import { ACCENTS, DEFAULT_ACCENT, type AccentId, type ThemeMode } from '../constants'
+import { ACCENTS, DEFAULT_ACCENT, DEFAULT_UI_STYLE, type AccentId, type ThemeMode, type UiStyle } from '../constants'
 
 /**
  * Тема и акцентная палитра. Тема ставится атрибутом data-theme на <html>, палитра —
@@ -38,6 +38,13 @@ export function applyTheme(mode: ThemeMode): void {
   else root.dataset.theme = mode
   setMeta('theme-color', THEME_COLORS[resolveTheme(mode)])
   setMeta('color-scheme', mode === 'auto' ? 'light dark' : mode)
+}
+
+export const parseUiStyle = (raw: unknown): UiStyle => (raw === 'bank' || raw === 'glass' ? raw : DEFAULT_UI_STYLE)
+
+/** Стиль оформления ставится атрибутом data-style на <html>, правила для «bank» лежат в bank.css. */
+export function applyUiStyle(style: UiStyle): void {
+  document.documentElement.dataset.style = style
 }
 
 export function applyAccent(accent: AccentId): void {

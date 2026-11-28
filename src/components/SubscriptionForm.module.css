@@ -409,3 +409,44 @@
     font-size: 1rem;
   }
 }
+
+/*
+ * Новое оформление («bank»): плоские группы без рамок, сервисы — заливкой.
+ * Порядок как ввод перевода в банке: название, сразу оплата, потом готовые сервисы и остальное.
+ */
+:global(:root[data-style='bank']) .body > * {
+  order: 4;
+}
+
+:global(:root[data-style='bank']) .body > :nth-child(1) {
+  order: 0;
+}
+
+:global(:root[data-style='bank']) .body > :nth-child(2) {
+  order: 1;
+}
+
+:global(:root[data-style='bank']) .body > [data-group='Оплата'] {
+  order: 2;
+}
+
+:global(:root[data-style='bank']) .body > section[aria-labelledby] {
+  order: 3;
+}
+
+:global(:root[data-style='bank']) .group {
+  border-radius: 20px;
+  box-shadow: none;
+}
+
+:global(:root[data-style='bank']) .groupTitle {
+  padding: 0 4px;
+  color: var(--label);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+:global(:root[data-style='bank']) .preset {
+  border-color: transparent;
+  background: var(--surface-2);
+}

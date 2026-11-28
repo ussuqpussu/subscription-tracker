@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { ACCENTS, type AccentId, type ThemeMode } from '../constants'
+import { ACCENTS, type AccentId, type ThemeMode, type UiStyle } from '../constants'
 import styles from './AppearanceSheet.module.css'
 import { CheckIcon } from './icons'
 import { SegmentedControl, type SegmentOption } from './SegmentedControl'
@@ -13,6 +13,11 @@ const THEME_OPTIONS: readonly SegmentOption<ThemeMode>[] = [
   { value: 'dark', label: 'Тёмная' },
 ]
 
+const STYLE_OPTIONS: readonly SegmentOption<UiStyle>[] = [
+  { value: 'bank', label: 'Новое' },
+  { value: 'glass', label: 'Стекло' },
+]
+
 interface AppearanceSheetProps {
   open: boolean
   onClose: () => void
@@ -20,6 +25,8 @@ interface AppearanceSheetProps {
   onThemeChange: (theme: ThemeMode) => void
   accent: AccentId
   onAccentChange: (accent: AccentId) => void
+  uiStyle: UiStyle
+  onUiStyleChange: (style: UiStyle) => void
 }
 
 /** Оформление: тема (Авто / Светлая / Тёмная) и акцентная палитра приложения. */
@@ -30,6 +37,8 @@ export function AppearanceSheet({
   onThemeChange,
   accent,
   onAccentChange,
+  uiStyle,
+  onUiStyleChange,
 }: AppearanceSheetProps) {
   return (
     <Sheet open={open} onClose={onClose} labelledBy={TITLE_ID}>
@@ -44,6 +53,20 @@ export function AppearanceSheet({
         </header>
 
         <div className={styles.body}>
+          <section className={styles.section} aria-labelledby="appearance-style">
+            <h3 id="appearance-style" className={styles.groupTitle}>
+              Стиль
+            </h3>
+            <SegmentedControl
+              className="glass"
+              ariaLabelledBy="appearance-style"
+              options={STYLE_OPTIONS}
+              value={uiStyle}
+              onChange={onUiStyleChange}
+            />
+            <p className={styles.note}>«Новое» — плоские карточки, «Стекло» — прежнее оформление с жидким стеклом.</p>
+          </section>
+
           <section className={styles.section} aria-labelledby="appearance-theme">
             <h3 id="appearance-theme" className={styles.groupTitle}>
               Тема

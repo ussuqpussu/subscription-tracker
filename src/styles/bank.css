@@ -1,0 +1,94 @@
+/*
+ * Новое оформление («bank»): плоские непрозрачные карточки, как в банковском приложении.
+ * Включается атрибутом data-style='bank' на <html> (см. applyUiStyle в utils/theme.ts).
+ * Цвета берутся из тех же токенов, что и прежнее стекло, поэтому обе темы и все акценты
+ * работают без отдельных палитр. Здесь только то, что меняется для всех компонентов сразу;
+ * правила отдельных экранов лежат в их CSS-модулях под тем же селектором.
+ */
+
+:root[data-style='bank'] {
+  --radius-card: 26px;
+  --radius-sheet: 24px;
+}
+
+/* Стекло превращается в плоскую плашку: без размытия, бликов и кромок. */
+:root[data-style='bank'] .glass,
+:root[data-style='bank'] .glass-thick {
+  background: var(--surface-2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+:root[data-style='bank'] .glass-thick {
+  background: var(--surface);
+}
+
+:root[data-style='bank'] .glass::before,
+:root[data-style='bank'] .glass::after,
+:root[data-style='bank'] .glass-thick::before,
+:root[data-style='bank'] .glass-thick::after {
+  display: none;
+}
+
+:root[data-style='bank'] .card {
+  border: 0;
+}
+
+:root[data-style='bank'] .pill {
+  border: 0;
+}
+
+:root[data-style='bank'] .button {
+  border: 0;
+  background: var(--surface-2);
+}
+
+:root[data-style='bank'] .button-primary {
+  background: var(--accent);
+}
+
+:root[data-style='bank'] .chip {
+  border-color: transparent;
+  background: var(--surface-2);
+}
+
+:root[data-style='bank'] .chip[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:root[data-style='bank'] .select-field select {
+  border-color: transparent;
+  background: var(--surface-2);
+}
+
+/*
+ * В светлой теме прежнее стекло держало вторую ступень белой. Плоским плашкам на белой
+ * карточке нужен заметный серый, поэтому для «bank» вторая ступень темнее.
+ */
+@media (prefers-color-scheme: light) {
+  :root[data-style='bank']:not([data-theme='dark']) {
+    --surface-2: #f0f0f5;
+    --surface-3: #e3e3e8;
+    --thumb-fill: #ffffff;
+  }
+}
+
+:root[data-style='bank'][data-theme='light'] {
+  --surface-2: #f0f0f5;
+  --surface-3: #e3e3e8;
+  --thumb-fill: #ffffff;
+}
+
+/* Бегунок переключателей — простая плашка без бликов. */
+:root[data-style='bank'][data-theme='dark'],
+:root[data-style='bank']:not([data-theme]) {
+  --thumb-fill: #48484a;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-style='bank']:not([data-theme]) {
+    --thumb-fill: #ffffff;
+  }
+}

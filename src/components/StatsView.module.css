@@ -217,3 +217,173 @@
   border-color: rgba(255, 69, 58, 0.4);
   color: var(--text-red);
 }
+
+/* ===== Новое оформление («bank») ===== */
+
+.pageTitle,
+.summaryLabel,
+.summaryValue,
+.summaryNote,
+.shareBar,
+.legendBar {
+  display: none;
+}
+
+:global(:root[data-style='bank']) .pageTitle {
+  display: block;
+  padding: 8px 4px 0;
+  font-size: 2.125rem;
+  font-weight: 700;
+}
+
+:global(:root[data-style='bank']) .card {
+  gap: 14px;
+  padding: 18px;
+}
+
+:global(:root[data-style='bank']) .cardTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+:global(:root[data-style='bank']) .summaryLabel {
+  display: block;
+  color: var(--label-secondary);
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+:global(:root[data-style='bank']) .summaryValue {
+  display: block;
+  margin-top: -10px;
+  font-family: var(--font-rounded);
+  font-size: 2.125rem;
+  font-weight: 700;
+}
+
+:global(:root[data-style='bank']) .summaryNote {
+  display: block;
+  margin-top: -10px;
+  color: var(--label-secondary);
+  font-size: 0.875rem;
+}
+
+:global(:root[data-style='bank']) .shareBar {
+  display: flex;
+  gap: 4px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+
+.shareBar span {
+  flex-basis: 0;
+  min-width: 6px;
+}
+
+/* «Оплачено»: две плитки рядом. */
+:global(:root[data-style='bank']) .spent {
+  grid-template-columns: 1fr 1fr;
+}
+
+:global(:root[data-style='bank']) .spentItem {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--surface-2);
+}
+
+:global(:root[data-style='bank']) .spentValue {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* Прогноз: месяц и сумма — капсулой цвета акцента. */
+:global(:root[data-style='bank']) .forecastHead {
+  justify-content: flex-start;
+  gap: 6px;
+  justify-self: start;
+  margin-top: -2px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:global(:root[data-style='bank']) .forecastMonth {
+  color: inherit;
+  font-weight: 600;
+}
+
+:global(:root[data-style='bank']) .forecastValue {
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+:global(:root[data-style='bank']) .legendItem {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+:global(:root[data-style='bank']) .legendBar {
+  display: block;
+  order: 10;
+  flex-basis: 100%;
+  height: 5px;
+  margin-left: 22px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+}
+
+.legendBar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+:global(:root[data-style='bank']) .tips {
+  margin-top: 8px;
+}
+
+:global(:root[data-style='bank']) .tip[data-tone='warning'] {
+  border: 0;
+  background: var(--red);
+  color: var(--on-red);
+  font-weight: 600;
+}
+
+/* Столбики прогноза: широкие плашки, выбранный месяц — цветом акцента. */
+:global(:root[data-style='bank']) .bars {
+  gap: 5px;
+}
+
+:global(:root[data-style='bank']) .bar,
+:global(:root[data-style='bank']) .bar[data-selected='true'] {
+  height: 110px;
+  background: transparent;
+}
+
+:global(:root[data-style='bank']) .barFill {
+  width: 100%;
+  border-radius: 7px;
+  background: var(--surface-3);
+}
+
+:global(:root[data-style='bank']) .bar[data-current='true'] .barFill {
+  background: var(--surface-3);
+}
+
+:global(:root[data-style='bank']) .bar[data-selected='true'] .barFill {
+  background: var(--accent);
+}
+
+:global(:root[data-style='bank']) .bar[data-selected='true'] + .barLabel,
+:global(:root[data-style='bank']) .barItem:has(.bar[data-selected='true']) .barLabel {
+  color: var(--label);
+  font-weight: 600;
+}

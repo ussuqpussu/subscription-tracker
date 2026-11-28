@@ -7,7 +7,7 @@ import { tapHaptic } from '../utils/haptics'
 import type { Rates } from '../utils/rates'
 import { getLamp } from '../utils/subscriptionUtils'
 import styles from './CalendarView.module.css'
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from './icons'
+import { CalendarPlusIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon } from './icons'
 import { Logo } from './Logo'
 import { SegmentedControl, type SegmentOption } from './SegmentedControl'
 import { StatusLamp } from './StatusLamp'
@@ -35,10 +35,20 @@ interface CalendarViewProps {
   hidden: boolean
   onOpen: (subscription: Subscription) => void
   onMarkPaid: (subscription: Subscription) => void
+  /** Есть только в новом оформлении: заголовок «Платежи» с кнопкой выгрузки в календарь и плитки итогов. */
+  onExportAll?: () => void
 }
 
 /** Календарь списаний: месяц в сетке, под ним события выбранного дня. */
-export function CalendarView({ subscriptions, today, rates, hidden, onOpen, onMarkPaid }: CalendarViewProps) {
+export function CalendarView({
+  subscriptions,
+  today,
+  rates,
+  hidden,
+  onOpen,
+  onMarkPaid,
+  onExportAll,
+}: CalendarViewProps) {
   const [mode, setMode] = useState<CalendarMode>('month')
   const [month, setMonth] = useState(() => startOfMonth(today))
   const [selected, setSelected] = useState(() => today)
@@ -66,6 +76,11 @@ export function CalendarView({ subscriptions, today, rates, hidden, onOpen, onMa
     () => getMonthTotal(mode === 'list' ? new Map(listDays) : events, rates),
     [mode, listDays, events, rates],
   )
+  // Сколько ещё спишется в показанном месяце, начиная с сегодня (для плитки «Осталось»).
+  const remaining = useMemo(() => {
+    const from = toISODate(today)
+    return getMonthTotal(new Map([...events].filter(([date]) => date >= from)), rates)
+  }, [events, today, rates])
   const selectedEvents = events.get(toISODate(selected)) ?? []
   const isCurrentMonth = month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth()
 
@@ -97,6 +112,14 @@ export function CalendarView({ subscriptions, today, rates, hidden, onOpen, onMa
 
   return (
     <section className={styles.calendar} aria-label="Календарь списаний">
+      {onExportAll && (
+        <div className={styles.titleRow}>
+          <h1 className={styles.pageTitle}>Платежи</h1>
+          <button type="button" className={styles.export} onClick={onExportAll}>
+            <CalendarPlusIcon />В календарь
+          </button>
+        </div>
+      )}
       <header className={`glass ${styles.header}`} data-mode={mode}>
         <SegmentedControl
           ariaLabel="Вид календаря"
@@ -208,16 +231,41 @@ export function CalendarView({ subscriptions, today, rates, hidden, onOpen, onMa
           </div>
         </div>
 
-        <p className={styles.total}>
-          {total.payments > 0 ? (
-            <>
-              {total.payments} {pluralize(total.payments, ['платёж', 'платежа', 'платежей'])} ·{' '}
-              <span className="tabular">{hidden ? '•••• ₽' : formatMoney(total.amount, 'RUB')}</span> за месяц
-            </>
-          ) : (
-            'В этом месяце списаний нет'
-          )}
-        </p>
+        {onExportAll ? (
+          <div className={styles.tiles}>
+            <p className={styles.tile}>
+              <span className={styles.tileLabel}>{formatMonthYear(month).split(' ')[0]}</span>
+              <span className={`tabular ${styles.tileValue}`}>{hidden ? '•••• ₽' : formatMoney(total.amount, 'RUB')}</span>
+              <span className={styles.tileNote}>
+                {total.payments > 0
+                  ? `${total.payments} ${pluralize(total.payments, ['платёж', 'платежа', 'платежей'])}`
+                  : 'списаний нет'}
+              </span>
+            </p>
+            <p className={styles.tile}>
+              <span className={styles.tileLabel}>Осталось</span>
+              <span className={`tabular ${styles.tileValue}`}>
+                {hidden ? '•••• ₽' : formatMoney(remaining.amount, 'RUB')}
+              </span>
+              <span className={styles.tileNote}>
+                {remaining.payments > 0
+                  ? `${remaining.payments} ${pluralize(remaining.payments, ['платёж', 'платежа', 'платежей'])}`
+                  : 'до конца месяца пусто'}
+              </span>
+            </p>
+          </div>
+        ) : (
+          <p className={styles.total}>
+            {total.payments > 0 ? (
+              <>
+                {total.payments} {pluralize(total.payments, ['платёж', 'платежа', 'платежей'])} ·{' '}
+                <span className="tabular">{hidden ? '•••• ₽' : formatMoney(total.amount, 'RUB')}</span> за месяц
+              </>
+            ) : (
+              'В этом месяце списаний нет'
+            )}
+          </p>
+        )}
 
         <section className={styles.dayList} aria-label={`События: ${formatDate(selected, today)}`}>
           <div className={styles.dayHeader}>

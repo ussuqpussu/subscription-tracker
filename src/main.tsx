@@ -5,6 +5,7 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/glass.css'
 import './styles/surfaces.css'
+import './styles/bank.css'
 import App from './App'
 
 // Способ ввода для CSS: кольцо фокуса показываем только тем, кто управляет с клавиатуры.
