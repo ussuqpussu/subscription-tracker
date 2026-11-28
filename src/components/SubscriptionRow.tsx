@@ -3,7 +3,7 @@ import type { Subscription } from '../types'
 import { getDaysUntil, getDueDate } from '../utils/dateUtils'
 import { formatDate, formatDueText, formatMoney, formatPeriod, formatStatus } from '../utils/format'
 import { tapHaptic } from '../utils/haptics'
-import { animateSpring, DRAWER_SPRING, project, rubberband } from '../utils/spring'
+import { animateSpring, DRAWER_SPRING, project } from '../utils/spring'
 import { getLamp } from '../utils/subscriptionUtils'
 import { CalendarPlusIcon, CheckIcon, TrashIcon } from './icons'
 import { Logo } from './Logo'
@@ -114,9 +114,9 @@ export function SubscriptionRow({
     drag.velocity = (event.clientX - drag.lastX) / elapsed
     drag.lastX = event.clientX
     drag.lastTime = event.timeStamp
-    // Вправо строка тянется свободно, только если платёж можно отметить оплаченным — иначе резина у границы (§9).
+    // Вправо строка тянется, только если платёж уже можно отметить оплаченным; иначе стоит на месте.
     const raw = drag.base + dx
-    drag.offset = needsPayment || raw <= 0 ? raw : rubberband(raw, content.offsetWidth)
+    drag.offset = needsPayment || raw <= 0 ? raw : 0
     currentOffsetRef.current = drag.offset
     // Показываем кнопку той стороны, в которую тянут.
     content.dataset.direction = drag.offset < 0 ? 'delete' : 'paid'
@@ -137,8 +137,10 @@ export function SubscriptionRow({
     const projected = drag.offset + project(velocity)
     const distance = Math.abs(projected)
     const action = projected < 0 ? 'delete' : 'paid'
-    const fullSwipe = event.type === 'pointerup' && distance > content.offsetWidth * FULL_SWIPE
-    const next = !fullSwipe && distance > REVEAL_WIDTH / 2 ? action : 'none'
+    // Быстрый флик вправо не должен открывать «Оплачено», если платить ещё рано.
+    const allowed = action === 'delete' || needsPayment
+    const fullSwipe = allowed && event.type === 'pointerup' && distance > content.offsetWidth * FULL_SWIPE
+    const next = allowed && !fullSwipe && distance > REVEAL_WIDTH / 2 ? action : 'none'
     // Кнопка выехала из-под строки — отзываемся щелчком, как нативный свайп в «Почте».
     if (next !== 'none' && next !== revealed) tapHaptic()
     setRevealed(next)
