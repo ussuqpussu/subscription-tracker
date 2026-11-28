@@ -564,6 +564,7 @@ export default function App() {
         onDelete={requestDelete}
         onExport={handleExport}
         onMarkPaid={handleMarkPaid}
+        uiStyle={uiStyle}
       />
       <NotificationsSheet
         open={notificationsOpen}

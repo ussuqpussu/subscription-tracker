@@ -9,6 +9,7 @@ import {
   STATUS_LABELS,
   STATUSES,
   type ServicePreset,
+  type UiStyle,
 } from '../constants'
 import type { BillingPeriod, Currency, Status, Subscription } from '../types'
 import { loadCatalog } from '../utils/catalog'
@@ -49,6 +50,8 @@ interface SubscriptionFormProps {
   onDelete: (subscription: Subscription) => void
   onExport: (subscription: Subscription) => void
   onMarkPaid: (subscription: Subscription) => void
+  /** «bank» — сумма крупно наверху, сервисы лентой, настройки одним списком. */
+  uiStyle?: UiStyle
 }
 
 /** Столько строк истории платежей показываем в форме. */
@@ -86,7 +89,9 @@ function FormContent({
   onDelete,
   onExport,
   onMarkPaid,
+  uiStyle = 'glass',
 }: Omit<SubscriptionFormProps, 'open'>) {
+  const bank = uiStyle === 'bank'
   const [draft, setDraft] = useState<SubscriptionDraft>(() =>
     subscription ? draftFromSubscription(subscription) : createEmptyDraft(toISODate(today)),
   )
@@ -193,6 +198,96 @@ function FormContent({
     ? `Всего отмечено: ${formatMoney(paidTotal, subscription.currency)} за ${formatPaymentCount(subscription.payments.length)}.`
     : 'Цена менялась. Отмечайте оплату, чтобы видеть историю платежей.'
 
+  const priceInput = (
+    <input
+      id={id('price')}
+      ref={(element) => {
+        fieldRefs.current.price = element
+      }}
+      className={`tabular ${bank ? styles.heroInput : styles.inlineInput}`}
+      inputMode="decimal"
+      enterKeyHint="next"
+      autoComplete="off"
+      placeholder="0"
+      value={draft.price}
+      onChange={(event) => update('price', event.target.value)}
+      // Крупное поле суммы растёт вместе с числом, чтобы знак валюты стоял вплотную.
+      style={bank ? { width: `${Math.max(draft.price.length, 1) + 0.4}ch` } : undefined}
+      {...errorProps('price')}
+    />
+  )
+
+  // Новое оформление: сумма крупно по центру и валюты капсулами, как ввод суммы перевода в банке.
+  const amountHero = (
+    <div className={styles.amountHero}>
+      <label htmlFor={id('price')} className="visually-hidden">
+        Сумма
+      </label>
+      <div className={styles.heroAmount}>
+        {priceInput}
+        <span className={styles.heroSymbol} aria-hidden="true">
+          {CURRENCY_SYMBOLS[draft.currency]}
+        </span>
+      </div>
+      {renderError('price')}
+      <div className={styles.heroCurrencies} role="radiogroup" aria-label="Валюта">
+        {CURRENCIES.map((currency) => (
+          <button
+            key={currency}
+            type="button"
+            role="radio"
+            aria-checked={draft.currency === currency}
+            aria-label={currency}
+            className={`chip ${styles.heroCurrency}`}
+            onClick={() => update('currency', currency)}
+          >
+            {CURRENCY_SYMBOLS[currency]}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+
+  const siteRows = (
+    <>
+          <Row label="Сайт" htmlFor={id('url')}>
+            <input
+              id={id('url')}
+              ref={(element) => {
+                fieldRefs.current.url = element
+              }}
+              type="url"
+              inputMode="url"
+              className={styles.inlineInput}
+              placeholder="kinopoisk.ru"
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="next"
+              maxLength={MAX_URL_LENGTH}
+              value={draft.url}
+              onChange={(event) => update('url', event.target.value)}
+              {...errorProps('url')}
+            />
+          </Row>
+          {renderError('url')}
+
+          <div className={styles.logoActions}>
+            <label className={`chip ${styles.logoButton}`}>
+              <input type="file" accept="image/*" className="visually-hidden" onChange={handleLogoFile} />
+              {draft.logo ? 'Заменить логотип' : 'Свой логотип'}
+            </label>
+            {draft.logo && (
+              <button type="button" className="chip" onClick={() => update('logo', null)}>
+                Убрать
+              </button>
+            )}
+          </div>
+          {logoError && <p className={styles.error}>{logoError}</p>}
+    </>
+  )
+
   return (
     <div className={styles.form}>
       <header className={styles.header} data-sheet-drag>
@@ -234,45 +329,11 @@ function FormContent({
           </div>
           {renderError('name')}
 
-          <Row label="Сайт" htmlFor={id('url')}>
-            <input
-              id={id('url')}
-              ref={(element) => {
-                fieldRefs.current.url = element
-              }}
-              type="url"
-              inputMode="url"
-              className={styles.inlineInput}
-              placeholder="kinopoisk.ru"
-              autoComplete="off"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="next"
-              maxLength={MAX_URL_LENGTH}
-              value={draft.url}
-              onChange={(event) => update('url', event.target.value)}
-              {...errorProps('url')}
-            />
-          </Row>
-          {renderError('url')}
-
-          <div className={styles.logoActions}>
-            <label className={`chip ${styles.logoButton}`}>
-              <input type="file" accept="image/*" className="visually-hidden" onChange={handleLogoFile} />
-              {draft.logo ? 'Заменить логотип' : 'Свой логотип'}
-            </label>
-            {draft.logo && (
-              <button type="button" className="chip" onClick={() => update('logo', null)}>
-                Убрать
-              </button>
-            )}
-          </div>
-          {logoError && <p className={styles.error}>{logoError}</p>}
+          {bank ? amountHero : siteRows}
         </Group>
-        <p className={styles.hint}>
-          Логотип подставится с сайта автоматически. Можно загрузить свою картинку.
-        </p>
+        {!bank && (
+          <p className={styles.hint}>Логотип подставится с сайта автоматически. Можно загрузить свою картинку.</p>
+        )}
 
         {!isEdit && (
           <section className={styles.section} aria-labelledby={id('presets')}>
@@ -316,21 +377,10 @@ function FormContent({
         )}
 
         <Group title="Оплата">
+          {!bank && (
+            <>
           <Row label="Сумма" htmlFor={id('price')}>
-            <input
-              id={id('price')}
-              ref={(element) => {
-                fieldRefs.current.price = element
-              }}
-              className={`tabular ${styles.inlineInput}`}
-              inputMode="decimal"
-              enterKeyHint="next"
-              autoComplete="off"
-              placeholder="0"
-              value={draft.price}
-              onChange={(event) => update('price', event.target.value)}
-              {...errorProps('price')}
-            />
+            {priceInput}
           </Row>
           {renderError('price')}
 
@@ -344,6 +394,8 @@ function FormContent({
               onChange={(value) => update('currency', value)}
             />
           </Row>
+            </>
+          )}
 
           <Row label="Дата платежа" htmlFor={id('startDate')}>
             <input
@@ -475,6 +527,7 @@ function FormContent({
               onChange={(value) => update('status', value)}
             />
           </Row>
+          {bank && siteRows}
         </Group>
 
         <Group title="Напоминания" titleId={id('reminders')}>
