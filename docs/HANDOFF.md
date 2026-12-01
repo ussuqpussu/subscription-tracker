@@ -9,7 +9,7 @@
 
 Всё уже в `main` на GitHub, синхронизировано, ничего не потеряется:
 
-1. Открыть папку `C:\Users\Артём\dev\subscription-tracker` (постоянная локальная копия) или клонировать заново: `git clone https://github.com/ussuqpussu/subscription-tracker.git`.
+1. Открыть свою локальную копию репозитория или клонировать заново: `git clone https://github.com/ussuqpussu/subscription-tracker.git`.
 2. `git pull origin main` — подтянуть то, что сделано в этой сессии (последний коммит `e01c316`).
 3. `npm install`, затем `npm test` — проверить, что всё завелось (было 142/142). Отдельно `cd worker && npm install` — без этого `npx tsc -p worker --noEmit` падает на отсутствующих типах `@cloudflare/workers-types`.
 4. Этот worktree (`.claude\worktrees\spring-animations-fixes-6fbf64`) — временный, его можно удалить, в нём нет ничего, чего нет в `main`.
@@ -22,7 +22,6 @@ PWA-трекер подписок на русском: React 19, Vite 8, TypeScr
 
 - Репозиторий: https://github.com/ussuqpussu/subscription-tracker (ветка `main`, деплой автоматический через `.github/workflows/deploy.yml`).
 - Сайт: https://ussuqpussu.github.io/subscription-tracker/
-- Локальная копия: `C:\Users\Артём\dev\subscription-tracker`
 - Сервер уведомлений и логотипов: `https://subscription-push.subscription-push.workers.dev` (код в папке `worker/`, база D1 `subscription-push`, id `f51d6626-77db-48dd-ab94-3eb53f0b983f`).
 
 Команды: `npm run dev`, `npm test`, `npm run lint`, `npm run build`, `npx tsc -b`, `npx tsc -p worker --noEmit`.
