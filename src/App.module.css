@@ -40,3 +40,28 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: stretch;
 }
+
+/* Окно шире 1200 px, главная: список слева, сводка и ближайшие списания закреплены справа. */
+@media (min-width: 1200px) {
+  .shell[data-wide] {
+    --content-max: 1240px;
+  }
+
+  .shell[data-wide] .main[data-tab='home'] {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: start;
+    column-gap: 32px;
+  }
+
+  .shell[data-wide] .main[data-tab='home'] > * {
+    grid-column: 1;
+  }
+
+  .shell[data-wide] .main[data-tab='home'] > .overview {
+    grid-column: 2;
+    grid-row: 1 / span 20;
+    grid-template-columns: 1fr;
+    position: sticky;
+    top: 88px;
+  }
+}

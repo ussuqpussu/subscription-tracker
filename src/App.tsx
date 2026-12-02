@@ -567,7 +567,7 @@ export default function App() {
         <div className={styles.safeTop} aria-hidden="true" />
       )}
 
-      <main className={styles.main}>
+      <main className={styles.main} data-tab={showEmpty ? 'empty' : currentTab}>
         {showEmpty ? (
           <EmptyState variant="empty" onAction={openCreate} />
         ) : bank && currentTab === 'more' ? (
