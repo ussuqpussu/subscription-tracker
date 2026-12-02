@@ -225,21 +225,36 @@ export default function App() {
     const state = Capacitor.isNativePlatform() ? getNativeNotificationState() : getPushState()
     state.then(setPushState).catch(() => undefined)
   }, [])
-  useEffect(refreshPushState, [refreshPushState])
+  useEffect(() => {
+    refreshPushState()
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshPushState()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [refreshPushState])
   usePushSync(subscriptions, today, !Capacitor.isNativePlatform() && pushState === 'on', reminderSettings)
 
   // На Android расписание хранится в системе и срабатывает без запущенного приложения.
   // При изменении подписок пересобираем очередь, а при возвращении в приложение обновляем горизонт.
   useEffect(() => {
     if (!Capacitor.isNativePlatform() || pushState !== 'on') return
-    const syncNative = () => syncNativeNotifications(subscriptions, new Date(), reminderSettings).catch(() => undefined)
+    const syncNative = () =>
+      syncNativeNotifications(subscriptions, new Date(), reminderSettings).catch((error: unknown) => {
+        if (notificationsOpen) {
+          setPushMessage({
+            text: error instanceof Error ? error.message : 'Не удалось обновить расписание уведомлений.',
+            tone: 'error',
+          })
+        }
+      })
     void syncNative()
     const onVisibility = () => {
       if (document.visibilityState === 'visible') void syncNative()
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [subscriptions, reminderSettings, pushState])
+  }, [subscriptions, reminderSettings, pushState, notificationsOpen])
 
   const editing = editor?.mode === 'edit' ? (subscriptions.find((item) => item.id === editor.id) ?? null) : null
   const formOpen = editor?.mode === 'create' || editing !== null
