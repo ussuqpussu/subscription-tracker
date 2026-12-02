@@ -131,3 +131,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .desk-text p { margin-top: 14px; color: var(--muted); max-width: 52ch; }
 .screen-pc { margin: 32px 0 0; border: 1px solid var(--line); border-top-width: 22px; border-radius: 14px; overflow: hidden; background: #000; }
 @media (max-width: 520px) { .screen-pc { border-top-width: 14px; border-radius: 10px; } }
+
+/* Первый экран: окно ПК-версии и телефон поверх него — сразу видно обе платформы */
+.hero { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+.devices { position: relative; margin: 0 0 6%; padding-right: 9%; }
+.devices .pc { border: 1px solid var(--line); border-top-width: 18px; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 40px 80px -40px rgb(0 0 0 / .9); }
+.devices .phone { position: absolute; right: 0; bottom: -8%; width: 29%; border-width: 5px; border-radius: 26px; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .9); }
+@media (max-width: 880px) {
+  .hero { grid-template-columns: 1fr; }
+  .devices { margin-bottom: 10%; padding-right: 12%; }
+  .devices .phone { width: 34%; border-width: 4px; border-radius: 18px; }
+}
