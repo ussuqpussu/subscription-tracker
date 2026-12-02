@@ -62,7 +62,7 @@ jobs:
           source = manifest.read_text()
           permission = '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />'
           if 'android.permission.SCHEDULE_EXACT_ALARM' not in source:
-              source = source.replace('<application', permission + '\\n    <application', 1)
+              source = source.replace('<application', permission + '\n    <application', 1)
               manifest.write_text(source)
           drawable = Path('android/app/src/main/res/drawable')
           drawable.mkdir(parents=True, exist_ok=True)
