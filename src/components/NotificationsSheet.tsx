@@ -40,6 +40,7 @@ interface NotificationsSheetProps {
   onTestPush: () => void
   onExportAll: () => void
   exportDisabled: boolean
+  nativeNotifications: boolean
 }
 
 export function NotificationsSheet({
@@ -54,6 +55,7 @@ export function NotificationsSheet({
   onTestPush,
   onExportAll,
   exportDisabled,
+  nativeNotifications,
 }: NotificationsSheetProps) {
   const canToggle = pushState === 'on' || pushState === 'off'
   const uid = useId()
@@ -85,7 +87,7 @@ export function NotificationsSheet({
                     <BellIcon />
                   </span>
                   <span id="push-switch-label" className={styles.rowLabel}>
-                    Пуш-уведомления
+                    {nativeNotifications ? 'Системные уведомления' : 'Пуш-уведомления'}
                   </span>
                   <Switch
                     checked={pushState === 'on'}
@@ -108,8 +110,9 @@ export function NotificationsSheet({
                 )}
               </div>
               <p className={styles.hint}>
-                Приходят за столько дней до платежа, сколько выбрано в подписке. Для этого название, сумма и дата
-                платежа хранятся на сервере уведомлений.
+                {nativeNotifications
+                  ? 'Напоминания планируются на устройстве и приходят даже когда приложение закрыто. Данные подписок не отправляются на сервер уведомлений.'
+                  : 'Приходят за столько дней до платежа, сколько выбрано в подписке. Для этого название, сумма и дата платежа хранятся на сервере уведомлений.'}
               </p>
             </section>
           )}
