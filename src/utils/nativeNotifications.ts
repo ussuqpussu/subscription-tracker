@@ -21,7 +21,22 @@ export async function getNativeNotificationState(): Promise<NativeState> {
   if (!Capacitor.isNativePlatform()) return 'off'
   const { display } = await LocalNotifications.checkPermissions()
   if (display === 'denied') return 'denied'
-  return display === 'granted' ? 'on' : 'off'
+  if (display !== 'granted') return 'off'
+  if (Capacitor.getPlatform() === 'android') {
+    const exact = await LocalNotifications.checkExactNotificationSetting()
+    if (exact.exactAlarm !== 'granted') return 'off'
+  }
+  return 'on'
+}
+
+async function ensureExactAlarmPermission(): Promise<boolean> {
+  if (Capacitor.getPlatform() !== 'android') return true
+  let status = await LocalNotifications.checkExactNotificationSetting()
+  if (status.exactAlarm === 'granted') return true
+  // Android 12+ opens the system "Alarms & reminders" access screen.
+  await LocalNotifications.changeExactNotificationSetting()
+  status = await LocalNotifications.checkExactNotificationSetting()
+  return status.exactAlarm === 'granted'
 }
 
 async function ensurePermission(): Promise<NativeState> {
@@ -60,7 +75,7 @@ export async function syncNativeNotifications(
       id: notificationId(reminder.tag),
       title: reminder.title,
       body: reminder.body,
-      schedule: { at: new Date(reminder.at) },
+      schedule: { at: new Date(reminder.at), allowWhileIdle: true },
       extra: { source: NOTIFICATION_SOURCE, tag: reminder.tag },
     })),
   })
@@ -73,8 +88,13 @@ export async function enableNativeNotifications(
 ): Promise<NativeState> {
   if (!Capacitor.isNativePlatform()) return 'off'
   const state = await ensurePermission()
-  if (state === 'on') await syncNativeNotifications(subscriptions, now, settings)
-  return state
+  if (state !== 'on') return state
+  const exactAlarmGranted = await ensureExactAlarmPermission()
+  if (!exactAlarmGranted) {
+    throw new Error('Для своевременных напоминаний разрешите «Будильники и напоминания» для приложения «Подписки» в настройках Android, затем включите уведомления ещё раз.')
+  }
+  await syncNativeNotifications(subscriptions, now, settings)
+  return 'on'
 }
 
 export async function disableNativeNotifications(): Promise<NativeState> {
