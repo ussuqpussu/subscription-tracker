@@ -125,3 +125,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 
 .w7 { font-size: 15px; color: var(--muted); }
 .w7:hover { color: var(--text); }
+
+/* Версия для ПК: широкий скриншот в рамке окна */
+.desk { max-width: 1100px; margin: 0 auto; padding: 72px var(--gutter); }
+.desk-text p { margin-top: 14px; color: var(--muted); max-width: 52ch; }
+.screen-pc { margin: 32px 0 0; border: 1px solid var(--line); border-top-width: 22px; border-radius: 14px; overflow: hidden; background: #000; }
+@media (max-width: 520px) { .screen-pc { border-top-width: 14px; border-radius: 10px; } }
