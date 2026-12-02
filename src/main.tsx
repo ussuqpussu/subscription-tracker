@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { Capacitor } from '@capacitor/core'
+import { isNativeApp } from './utils/nativeNotifications'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import './styles/tokens.css'
@@ -25,7 +25,7 @@ window.addEventListener(
 
 // Service worker нужен браузерной PWA. В Capacitor отключаем его: он может мешать
 // загрузке нативных Capacitor-плагинов внутри WebView.
-if (!Capacitor.isNativePlatform()) registerSW({ immediate: true })
+if (!isNativeApp()) registerSW({ immediate: true })
 
 // Просим браузер не вытеснять localStorage при нехватке места. Отказ не критичен.
 navigator.storage?.persist?.().catch(() => undefined)

@@ -8,7 +8,8 @@ declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (PrecacheEntry |
 // Кэш приложения: после установки на экран «Домой» оно открывается без сети.
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
+// Страница о приложении (about/) — отдельный сайт, её service worker не перехватывает.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/\/about\//] }))
 
 // registerType: 'autoUpdate' — новая версия сразу берёт управление страницами.
 void self.skipWaiting()

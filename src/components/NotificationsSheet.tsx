@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useEffect, useId, useState } from 'react'
 import type { PushState } from '../utils/push'
 import type { ReminderSettings } from '../utils/pushReminders'
 import { BellIcon, CalendarPlusIcon, ChevronDownIcon } from './icons'
@@ -59,6 +59,11 @@ export function NotificationsSheet({
 }: NotificationsSheetProps) {
   const canToggle = pushState === 'on' || pushState === 'off'
   const uid = useId()
+  // Только в версии для Windows: null — переключатель не показываем.
+  const [autostart, setAutostart] = useState<boolean | null>(null)
+  useEffect(() => {
+    void window.desktop?.getAutostart().then(setAutostart).catch(() => undefined)
+  }, [])
   const id = (field: string) => `${uid}-${field}`
   const update = (patch: Partial<ReminderSettings>) => onSettingsChange({ ...settings, ...patch })
 
@@ -108,9 +113,21 @@ export function NotificationsSheet({
                     Отправить тестовое уведомление
                   </button>
                 )}
+                {autostart !== null && (
+                  <div className={styles.row}>
+                    <span id="autostart-label" className={styles.rowLabel}>Запускать вместе с Windows</span>
+                    <Switch
+                      checked={autostart}
+                      labelledBy="autostart-label"
+                      onChange={(on) => void window.desktop?.setAutostart(on).then(setAutostart)}
+                    />
+                  </div>
+                )}
               </div>
               <p className={styles.hint}>
-                {nativeNotifications
+                {autostart !== null
+                  ? 'Напоминания приходят, пока программа запущена: крестик сворачивает её в трей. Включите автозапуск, чтобы не пропускать платежи.'
+                  : nativeNotifications
                   ? 'Напоминания планируются на устройстве и работают без сервера. Для точного времени на Android 12+ разрешите приложению «Будильники и напоминания». Не отключайте системные уведомления и не ограничивайте фоновую работу приложения.'
                   : 'Приходят за столько дней до платежа, сколько выбрано в подписке. Для этого название, сумма и дата платежа хранятся на сервере уведомлений.'}
               </p>

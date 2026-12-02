@@ -5,6 +5,23 @@ import { buildPushReminders, type ReminderSettings } from './pushReminders'
 
 type NativeState = 'on' | 'off' | 'denied'
 
+/** Мост версии для Windows (electron/preload.cjs). */
+interface DesktopBridge {
+  schedule(list: { at: number; title: string; body: string }[]): Promise<void>
+  getAutostart(): Promise<boolean>
+  setAutostart(enabled: boolean): Promise<boolean>
+}
+declare global {
+  interface Window { desktop?: DesktopBridge }
+}
+const desktop = (): DesktopBridge | undefined => (typeof window === 'undefined' ? undefined : window.desktop?.schedule ? window.desktop : undefined)
+const DESKTOP_KEY = 'desktopNotifications'
+
+/** Установленная программа: .apk (Capacitor) или .exe (Electron). Веб-пуши там не работают. */
+export function isNativeApp(): boolean {
+  return Capacitor.isNativePlatform() || Boolean(desktop())
+}
+
 const NOTIFICATION_SOURCE = 'subscription-tracker'
 
 function notificationId(tag: string): number {
@@ -18,6 +35,7 @@ function notificationId(tag: string): number {
 }
 
 export async function getNativeNotificationState(): Promise<NativeState> {
+  if (desktop()) return localStorage.getItem(DESKTOP_KEY) === 'on' ? 'on' : 'off'
   if (!Capacitor.isNativePlatform()) return 'off'
   const { display } = await LocalNotifications.checkPermissions()
   if (display === 'denied') return 'denied'
@@ -62,6 +80,12 @@ export async function syncNativeNotifications(
   now: Date,
   settings: ReminderSettings,
 ): Promise<void> {
+  const bridge = desktop()
+  if (bridge) {
+    if (localStorage.getItem(DESKTOP_KEY) !== 'on') return
+    await bridge.schedule(buildPushReminders(subscriptions, now, settings).map(({ at, title, body }) => ({ at, title, body })))
+    return
+  }
   if (!Capacitor.isNativePlatform()) return
   const state = await getNativeNotificationState()
   if (state !== 'on') return
@@ -108,6 +132,11 @@ export async function enableNativeNotifications(
   now: Date,
   settings: ReminderSettings,
 ): Promise<NativeState> {
+  if (desktop()) {
+    localStorage.setItem(DESKTOP_KEY, 'on')
+    await syncNativeNotifications(subscriptions, now, settings)
+    return 'on'
+  }
   if (!Capacitor.isNativePlatform()) return 'off'
   const state = await ensurePermission()
   if (state !== 'on') return state
@@ -120,11 +149,22 @@ export async function enableNativeNotifications(
 }
 
 export async function disableNativeNotifications(): Promise<NativeState> {
+  const bridge = desktop()
+  if (bridge) {
+    localStorage.setItem(DESKTOP_KEY, 'off')
+    await bridge.schedule([])
+  }
   if (Capacitor.isNativePlatform()) await cancelManagedNotifications()
   return 'off'
 }
 
 export async function sendNativeTestNotification(): Promise<void> {
+  const bridge = desktop()
+  if (bridge) {
+    // Тест заменяет расписание на 10 секунд, потом приложение пересинхронизирует его при следующем изменении или запуске.
+    await bridge.schedule([{ at: Date.now() + 1500, title: 'Подписки', body: 'Уведомления работают.' }])
+    return
+  }
   if (!Capacitor.isNativePlatform()) throw new Error('Нативные уведомления доступны только в приложении.')
   const state = await ensurePermission()
   if (state !== 'on') throw new Error('Разрешите системные уведомления в настройках Android.')

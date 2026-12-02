@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Подписки — трекер платежей для телефона и ПК</title>
+<meta name="description" content="Все подписки в одном списке: сколько уходит в месяц, когда следующий платёж, напоминание накануне. iPhone, Android и Windows.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Подписки — трекер платежей">
+<meta property="og:description" content="Сколько уходит на подписки и когда следующий платёж.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/home.webp">
+<link rel="canonical" href="https://ussuqpussu.github.io/subscription-tracker/about/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" width="28" height="28" alt="">Подписки</a>
+  <nav><a href="#steps">Как работает</a><a href="#get">Скачать</a><a class="nav-app" href="../">Открыть в браузере</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <figure class="phone hero-phone">
+      <img src="img/home.webp" width="390" height="844" alt="Главный экран: траты в месяц, ближайшие списания и список подписок с цветными лампочками">
+    </figure>
+    <div class="hero-text">
+      <h1>Сколько уходит на&nbsp;подписки</h1>
+      <p class="lead">Траты в месяц и в год, дата следующего списания и напоминание накануне. Данные хранятся на устройстве.</p>
+      <div class="cta">
+        <a class="btn primary" href="#get">Скачать «Подписки»</a>
+        <a class="btn" href="../">Открыть в браузере</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps" id="steps">
+    <h2>Как это работает</h2>
+    <ol>
+      <li>
+        <h3>Добавьте подписку</h3>
+        <p>Название, сумма и дата одного платежа. Для Кинопоиска, Яндекс Плюса и других популярных сервисов поля заполняются одним нажатием.</p>
+      </li>
+      <li>
+        <h3>Смотрите на лампочку</h3>
+        <p>Зелёная: до платежа больше трёх дней. Жёлтая: три дня или меньше. Красная: платёж просрочен.</p>
+        <div class="lamps" aria-hidden="true"><span class="l g"></span><span class="l y"></span><span class="l r"></span></div>
+      </li>
+      <li>
+        <h3>Отметьте оплату</h3>
+        <p>Кнопка «Оплачено» переносит подписку на следующий период и сохраняет платёж в историю.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="shots">
+    <div class="shots-text">
+      <h2>Календарь и статистика</h2>
+      <p>Дни списаний на месяц вперёд, итог за месяц и прогноз на год. Доллары, евро и тенге пересчитываются в рубли по курсу ЦБ.</p>
+    </div>
+    <div class="shots-row">
+      <figure class="phone"><img src="img/cal.webp" width="390" height="844" loading="lazy" alt="Календарь платежей на декабрь с точками в дни списаний"></figure>
+      <figure class="phone"><img src="img/stats.webp" width="390" height="844" loading="lazy" alt="Статистика: траты за месяц по категориям и прогноз платежей на год"></figure>
+    </div>
+  </section>
+
+  <section class="more">
+    <h2>Ещё</h2>
+    <dl>
+      <div><dt>Синхронизация</dt><dd>Телефон и ПК связываются по секретному коду. Подписки шифруются на устройстве, сервер хранит только шифротекст.</dd></div>
+      <div><dt>Пробный период</dt><dd>Напоминание накануне, пока не начали списывать деньги.</dd></div>
+      <div><dt>Экспорт в календарь</dt><dd>Файл .ics с напоминаниями для одной подписки или всех сразу.</dd></div>
+      <div><dt>Резервная копия</dt><dd>Файл со всеми подписками и напоминание сохранить его раз в месяц.</dd></div>
+    </dl>
+  </section>
+
+  <section class="get" id="get">
+    <h2>Скачать</h2>
+    <div class="platforms">
+      <div class="pl">
+        <h3>iPhone</h3>
+        <p>Откройте сайт в Safari → «Поделиться» → «На экран Домой». Уведомления работают с iOS 16.4.</p>
+        <a class="btn primary" href="../">Открыть в браузере</a>
+      </div>
+      <div class="pl">
+        <h3>Android</h3>
+        <p>Файл .apk. Для напоминаний в нужное время разрешите приложению «Будильники и напоминания».</p>
+        <a class="btn primary" href="https://github.com/ussuqpussu/subscription-tracker/releases/latest/download/Podpiski.apk">Скачать .apk</a>
+      </div>
+      <div class="pl">
+        <h3>Windows 10 и 11</h3>
+        <p>Установщик без цифровой подписи: в окне SmartScreen нажмите «Подробнее» → «Выполнить в любом случае».</p>
+        <a class="btn primary" href="https://github.com/ussuqpussu/subscription-tracker/releases/latest/download/Podpiski-Setup.exe">Скачать .exe</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>«Подписки» бесплатные, код открыт.</span>
+  <a href="https://github.com/ussuqpussu/subscription-tracker">Исходный код на GitHub</a>
+</footer>
+<script>
+  // Появление скриншотов при прокрутке. Без JS и при reduced-motion они видны сразу.
+  const row = document.querySelector('.shots-row')
+  if (row && 'IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    document.documentElement.classList.add('js')
+    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { row.classList.add('in'); io.disconnect() } }, { rootMargin: '0px 0px -15% 0px' })
+    io.observe(row)
+  }
+</script>
+</body>
+</html>

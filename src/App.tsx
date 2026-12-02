@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { Capacitor } from '@capacitor/core'
 import styles from './App.module.css'
 import { AppearanceSheet } from './components/AppearanceSheet'
 import { BackupReminder } from './components/BackupReminder'
@@ -77,7 +76,7 @@ import {
   sendTestPush,
   type PushState,
 } from './utils/push'
-import { syncNativeNotifications, getNativeNotificationState, enableNativeNotifications, disableNativeNotifications, sendNativeTestNotification } from './utils/nativeNotifications'
+import { isNativeApp, syncNativeNotifications, getNativeNotificationState, enableNativeNotifications, disableNativeNotifications, sendNativeTestNotification } from './utils/nativeNotifications'
 import { DEFAULT_REMINDER_SETTINGS, normalizeReminderSettings } from './utils/pushReminders'
 import { normalizeSubscriptions } from './utils/subscriptionSchema'
 import { deleteVault, isSyncAvailable } from './utils/syncApi'
@@ -140,7 +139,7 @@ export default function App() {
     DEFAULT_REMINDER_SETTINGS,
     normalizeReminderSettings,
   )
-  const [pushState, setPushState] = useState<PushState>(Capacitor.isNativePlatform() || isPushConfigured ? 'off' : 'unconfigured')
+  const [pushState, setPushState] = useState<PushState>(isNativeApp() || isPushConfigured ? 'off' : 'unconfigured')
   const [pushBusy, setPushBusy] = useState(false)
   const [pushMessage, setPushMessage] = useState<PushMessage | null>(null)
   const restoreInputRef = useRef<HTMLInputElement>(null)
@@ -222,7 +221,7 @@ export default function App() {
   }, [overdueCount])
 
   const refreshPushState = useCallback(() => {
-    const state = Capacitor.isNativePlatform() ? getNativeNotificationState() : getPushState()
+    const state = isNativeApp() ? getNativeNotificationState() : getPushState()
     state.then(setPushState).catch(() => undefined)
   }, [])
   useEffect(() => {
@@ -233,12 +232,12 @@ export default function App() {
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [refreshPushState])
-  usePushSync(subscriptions, today, !Capacitor.isNativePlatform() && pushState === 'on', reminderSettings)
+  usePushSync(subscriptions, today, !isNativeApp() && pushState === 'on', reminderSettings)
 
   // На Android расписание хранится в системе и срабатывает без запущенного приложения.
   // При изменении подписок пересобираем очередь, а при возвращении в приложение обновляем горизонт.
   useEffect(() => {
-    if (!Capacitor.isNativePlatform() || pushState !== 'on') return
+    if (!isNativeApp() || pushState !== 'on') return
     const syncNative = () =>
       syncNativeNotifications(subscriptions, new Date(), reminderSettings).catch((error: unknown) => {
         if (notificationsOpen) {
@@ -409,7 +408,7 @@ export default function App() {
   const handlePushToggle = (enabled: boolean) => {
     setPushBusy(true)
     setPushMessage(null)
-    const request = Capacitor.isNativePlatform()
+    const request = isNativeApp()
       ? enabled
         ? enableNativeNotifications(subscriptions, new Date(), reminderSettings)
         : disableNativeNotifications()
@@ -428,7 +427,7 @@ export default function App() {
   const handleTestPush = () => {
     setPushBusy(true)
     setPushMessage(null)
-    const request = Capacitor.isNativePlatform() ? sendNativeTestNotification() : sendTestPush()
+    const request = isNativeApp() ? sendNativeTestNotification() : sendTestPush()
     request
       .then(() => setPushMessage({ text: 'Тестовое уведомление отправлено.', tone: 'default' }))
       .catch((error: unknown) => setPushMessage({ text: pushErrorText(error), tone: 'error' }))
@@ -614,7 +613,7 @@ export default function App() {
         onTestPush={handleTestPush}
         onExportAll={handleExportAll}
         exportDisabled={subscriptions.length === 0}
-        nativeNotifications={Capacitor.isNativePlatform()}
+        nativeNotifications={isNativeApp()}
       />
       <FiltersSheet
         open={filtersOpen}

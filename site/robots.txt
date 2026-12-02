@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ussuqpussu.github.io/subscription-tracker/about/sitemap.xml
