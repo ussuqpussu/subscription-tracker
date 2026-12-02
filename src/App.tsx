@@ -77,7 +77,8 @@ import {
   sendTestPush,
   type PushState,
 } from './utils/push'
-import { DEFAULT_REMINDER_SETTINGS, normalizeReminderSettings, syncNativeNotifications, getNativeNotificationState, enableNativeNotifications, disableNativeNotifications, sendNativeTestNotification } from './utils/nativeNotifications'
+import { syncNativeNotifications, getNativeNotificationState, enableNativeNotifications, disableNativeNotifications, sendNativeTestNotification } from './utils/nativeNotifications'
+import { DEFAULT_REMINDER_SETTINGS, normalizeReminderSettings } from './utils/pushReminders'
 import { normalizeSubscriptions } from './utils/subscriptionSchema'
 import { deleteVault, isSyncAvailable } from './utils/syncApi'
 import {
@@ -412,7 +413,8 @@ export default function App() {
   const handleTestPush = () => {
     setPushBusy(true)
     setPushMessage(null)
-    (Capacitor.isNativePlatform() ? sendNativeTestNotification() : sendTestPush())
+    const request = Capacitor.isNativePlatform() ? sendNativeTestNotification() : sendTestPush()
+    request
       .then(() => setPushMessage({ text: 'Тестовое уведомление отправлено.', tone: 'default' }))
       .catch((error: unknown) => setPushMessage({ text: pushErrorText(error), tone: 'error' }))
       .finally(() => setPushBusy(false))
