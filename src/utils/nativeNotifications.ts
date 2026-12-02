@@ -24,7 +24,7 @@ export async function getNativeNotificationState(): Promise<NativeState> {
   if (display !== 'granted') return 'off'
   if (Capacitor.getPlatform() === 'android') {
     const exact = await LocalNotifications.checkExactNotificationSetting()
-    if (exact.exactAlarm !== 'granted') return 'off'
+    if (exact.exact_alarm !== 'granted') return 'off'
   }
   return 'on'
 }
@@ -32,11 +32,11 @@ export async function getNativeNotificationState(): Promise<NativeState> {
 async function ensureExactAlarmPermission(): Promise<boolean> {
   if (Capacitor.getPlatform() !== 'android') return true
   let status = await LocalNotifications.checkExactNotificationSetting()
-  if (status.exactAlarm === 'granted') return true
+  if (status.exact_alarm === 'granted') return true
   // Android 12+ opens the system "Alarms & reminders" access screen.
   await LocalNotifications.changeExactNotificationSetting()
   status = await LocalNotifications.checkExactNotificationSetting()
-  return status.exactAlarm === 'granted'
+  return status.exact_alarm === 'granted'
 }
 
 async function ensurePermission(): Promise<NativeState> {
