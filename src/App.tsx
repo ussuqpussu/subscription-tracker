@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { Capacitor } from '@capacitor/core'
 import styles from './App.module.css'
 import { AppearanceSheet } from './components/AppearanceSheet'
 import { BackupReminder } from './components/BackupReminder'
@@ -76,7 +77,7 @@ import {
   sendTestPush,
   type PushState,
 } from './utils/push'
-import { DEFAULT_REMINDER_SETTINGS, normalizeReminderSettings } from './utils/pushReminders'
+import { DEFAULT_REMINDER_SETTINGS, normalizeReminderSettings, syncNativeNotifications, getNativeNotificationState, enableNativeNotifications, disableNativeNotifications, sendNativeTestNotification } from './utils/nativeNotifications'
 import { normalizeSubscriptions } from './utils/subscriptionSchema'
 import { deleteVault, isSyncAvailable } from './utils/syncApi'
 import {
@@ -138,7 +139,7 @@ export default function App() {
     DEFAULT_REMINDER_SETTINGS,
     normalizeReminderSettings,
   )
-  const [pushState, setPushState] = useState<PushState>(isPushConfigured ? 'off' : 'unconfigured')
+  const [pushState, setPushState] = useState<PushState>(Capacitor.isNativePlatform() || isPushConfigured ? 'off' : 'unconfigured')
   const [pushBusy, setPushBusy] = useState(false)
   const [pushMessage, setPushMessage] = useState<PushMessage | null>(null)
   const restoreInputRef = useRef<HTMLInputElement>(null)
@@ -220,12 +221,24 @@ export default function App() {
   }, [overdueCount])
 
   const refreshPushState = useCallback(() => {
-    getPushState()
-      .then(setPushState)
-      .catch(() => undefined)
+    const state = Capacitor.isNativePlatform() ? getNativeNotificationState() : getPushState()
+    state.then(setPushState).catch(() => undefined)
   }, [])
   useEffect(refreshPushState, [refreshPushState])
-  usePushSync(subscriptions, today, pushState === 'on', reminderSettings)
+  usePushSync(subscriptions, today, !Capacitor.isNativePlatform() && pushState === 'on', reminderSettings)
+
+  // На Android расписание хранится в системе и срабатывает без запущенного приложения.
+  // При изменении подписок пересобираем очередь, а при возвращении в приложение обновляем горизонт.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() || pushState !== 'on') return
+    const syncNative = () => syncNativeNotifications(subscriptions, new Date(), reminderSettings).catch(() => undefined)
+    void syncNative()
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') void syncNative()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [subscriptions, reminderSettings, pushState])
 
   const editing = editor?.mode === 'edit' ? (subscriptions.find((item) => item.id === editor.id) ?? null) : null
   const formOpen = editor?.mode === 'create' || editing !== null
@@ -380,7 +393,13 @@ export default function App() {
   const handlePushToggle = (enabled: boolean) => {
     setPushBusy(true)
     setPushMessage(null)
-    const request = enabled ? enablePush(subscriptions, new Date(), reminderSettings) : disablePush()
+    const request = Capacitor.isNativePlatform()
+      ? enabled
+        ? enableNativeNotifications(subscriptions, new Date(), reminderSettings)
+        : disableNativeNotifications()
+      : enabled
+        ? enablePush(subscriptions, new Date(), reminderSettings)
+        : disablePush()
     request
       .then((state) => {
         setPushState(state)
@@ -393,7 +412,7 @@ export default function App() {
   const handleTestPush = () => {
     setPushBusy(true)
     setPushMessage(null)
-    sendTestPush()
+    (Capacitor.isNativePlatform() ? sendNativeTestNotification() : sendTestPush())
       .then(() => setPushMessage({ text: 'Тестовое уведомление отправлено.', tone: 'default' }))
       .catch((error: unknown) => setPushMessage({ text: pushErrorText(error), tone: 'error' }))
       .finally(() => setPushBusy(false))
@@ -578,6 +597,7 @@ export default function App() {
         onTestPush={handleTestPush}
         onExportAll={handleExportAll}
         exportDisabled={subscriptions.length === 0}
+        nativeNotifications={Capacitor.isNativePlatform()}
       />
       <FiltersSheet
         open={filtersOpen}
