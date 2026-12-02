@@ -90,8 +90,9 @@ jobs:
               @Override
               public void onCreate(android.os.Bundle savedInstanceState) {
                   // Фон приложения уходит под панель кнопок, панель прозрачная, без серой подложки.
-                  androidx.activity.EdgeToEdge.enable(this);
+                  // Только после super.onCreate: там Capacitor ставит основную тему вместо заставки.
                   super.onCreate(savedInstanceState);
+                  androidx.activity.EdgeToEdge.enable(this);
                   if (android.os.Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
               }
           }"""
