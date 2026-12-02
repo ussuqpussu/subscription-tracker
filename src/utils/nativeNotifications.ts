@@ -1,0 +1,97 @@
+import { Capacitor } from '@capacitor/core'
+import { LocalNotifications } from '@capacitor/local-notifications'
+import type { Subscription } from '../types'
+import { buildPushReminders, type ReminderSettings } from './pushReminders'
+
+type NativeState = 'on' | 'off' | 'denied'
+
+const NOTIFICATION_SOURCE = 'subscription-tracker'
+
+function notificationId(tag: string): number {
+  // Стабильный положительный 31-битный ID: повторная синхронизация заменяет то же напоминание.
+  let hash = 2166136261
+  for (let index = 0; index < tag.length; index += 1) {
+    hash ^= tag.charCodeAt(index)
+    hash = Math.imul(hash, 16777619)
+  }
+  return (hash >>> 1) || 1
+}
+
+export async function getNativeNotificationState(): Promise<NativeState> {
+  if (!Capacitor.isNativePlatform()) return 'off'
+  const { display } = await LocalNotifications.checkPermissions()
+  if (display === 'denied') return 'denied'
+  return display === 'granted' ? 'on' : 'off'
+}
+
+async function ensurePermission(): Promise<NativeState> {
+  let { display } = await LocalNotifications.checkPermissions()
+  if (display === 'prompt' || display === 'prompt-with-rationale') {
+    ;({ display } = await LocalNotifications.requestPermissions())
+  }
+  if (display === 'denied') return 'denied'
+  return display === 'granted' ? 'on' : 'off'
+}
+
+async function cancelManagedNotifications(): Promise<void> {
+  const { notifications } = await LocalNotifications.getPending()
+  const managed = notifications.filter((notification) => notification.extra?.source === NOTIFICATION_SOURCE)
+  if (managed.length > 0) {
+    await LocalNotifications.cancel({ notifications: managed.map(({ id }) => ({ id })) })
+  }
+}
+
+export async function syncNativeNotifications(
+  subscriptions: readonly Subscription[],
+  now: Date,
+  settings: ReminderSettings,
+): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return
+  const state = await getNativeNotificationState()
+  if (state !== 'on') return
+
+  await cancelManagedNotifications()
+  const reminders = buildPushReminders(subscriptions, now, settings)
+  if (reminders.length === 0) return
+
+  await LocalNotifications.schedule({
+    notifications: reminders.map((reminder) => ({
+      id: notificationId(reminder.tag),
+      title: reminder.title,
+      body: reminder.body,
+      schedule: { at: new Date(reminder.at) },
+      extra: { source: NOTIFICATION_SOURCE, tag: reminder.tag },
+    })),
+  })
+}
+
+export async function enableNativeNotifications(
+  subscriptions: readonly Subscription[],
+  now: Date,
+  settings: ReminderSettings,
+): Promise<NativeState> {
+  if (!Capacitor.isNativePlatform()) return 'off'
+  const state = await ensurePermission()
+  if (state === 'on') await syncNativeNotifications(subscriptions, now, settings)
+  return state
+}
+
+export async function disableNativeNotifications(): Promise<NativeState> {
+  if (Capacitor.isNativePlatform()) await cancelManagedNotifications()
+  return 'off'
+}
+
+export async function sendNativeTestNotification(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) throw new Error('Нативные уведомления доступны только в приложении.')
+  const state = await ensurePermission()
+  if (state !== 'on') throw new Error('Разрешите системные уведомления в настройках Android.')
+  await LocalNotifications.schedule({
+    notifications: [{
+      id: 2147483000,
+      title: 'Подписки',
+      body: 'Системные уведомления работают.',
+      schedule: { at: new Date(Date.now() + 1500) },
+      extra: { source: NOTIFICATION_SOURCE, tag: 'test' },
+    }],
+  })
+}
