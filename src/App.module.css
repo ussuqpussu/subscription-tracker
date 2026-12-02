@@ -11,3 +11,32 @@
 .safeTop {
   height: calc(8px + env(safe-area-inset-top, 0px));
 }
+
+/* Обёртки для широкого окна; в узком они не влияют на раскладку. */
+.content {
+  min-width: 0;
+}
+
+.overview {
+  display: grid;
+  gap: 24px;
+}
+
+/* ПК: боковая панель слева, контент шире, сводка и ближайшие платежи рядом. */
+.shell[data-wide] {
+  --content-max: 1080px;
+  --screen-margin: 32px;
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  align-items: start;
+}
+
+.shell[data-wide] .main {
+  max-width: var(--content-max);
+  padding: 8px 32px 48px;
+}
+
+.shell[data-wide] .overview {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+}

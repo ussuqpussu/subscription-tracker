@@ -69,6 +69,8 @@
 }
 
 .tile[data-lamp='red'] {
+  /* Chrome 108 (Windows 7) не знает color-mix: простой цвет вместо смеси */
+  background: var(--surface);
   background: color-mix(in srgb, var(--red) 24%, var(--surface));
 }
 

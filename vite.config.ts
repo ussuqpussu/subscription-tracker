@@ -7,7 +7,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 const base = process.env.BASE_PATH ?? '/'
 
 // https://vite.dev/config/
+// Сборка для Windows 7 (Electron 22) задаёт VITE_TARGET=chrome108, чтобы код работал на старом движке.
+const target = process.env.VITE_TARGET
+
 export default defineConfig({
+  build: target ? { target, cssTarget: target } : {},
   base,
   plugins: [
     react(),

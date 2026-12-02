@@ -252,5 +252,7 @@
 }
 
 :global(:root[data-style='bank']) .content:has(.main:active) {
+  /* Chrome 108 (Windows 7) не знает color-mix: простой цвет вместо смеси */
+  background: var(--surface);
   background: color-mix(in srgb, var(--label) 8%, var(--surface));
 }

@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: 720px;
+  max-width: var(--content-max, 720px);
   height: 64px;
   margin: 0 auto;
   padding: 0 max(var(--screen-margin), env(safe-area-inset-right, 0px)) 0

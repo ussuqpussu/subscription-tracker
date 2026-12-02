@@ -79,6 +79,8 @@ import {
 import { isNativeApp, syncNativeNotifications, getNativeNotificationState, enableNativeNotifications, disableNativeNotifications, sendNativeTestNotification } from './utils/nativeNotifications'
 import { DEFAULT_REMINDER_SETTINGS, normalizeReminderSettings } from './utils/pushReminders'
 import { normalizeSubscriptions } from './utils/subscriptionSchema'
+import { Sidebar } from './components/Sidebar'
+import { useWide } from './hooks/useWide'
 import { deleteVault, isSyncAvailable } from './utils/syncApi'
 import {
   collectCategories,
@@ -209,6 +211,7 @@ export default function App() {
   }
 
   const overdueCount = countOverdue(subscriptions, today)
+  const wide = useWide()
 
   // Число просроченных платежей на иконке приложения (iOS 16.4+, установленное приложение).
   useEffect(() => {
@@ -485,13 +488,31 @@ export default function App() {
   const openEdit = (subscription: Subscription) => setEditor({ mode: 'edit', id: subscription.id })
 
   const bank = uiStyle === 'bank'
-  // «Ещё» есть только в новом оформлении; в старом на его месте главная.
-  const currentTab: AppTab = !bank && tab === 'more' ? 'home' : tab
+  // «Ещё» есть только в новом оформлении и только в узком окне: на ПК всё это в боковой панели.
+  const currentTab: AppTab = (!bank || wide) && tab === 'more' ? 'home' : tab
   const showEmpty = subscriptions.length === 0 && !(bank && currentTab === 'more')
   const moreItems: MenuItem[] = [
     { id: 'notifications', label: 'Уведомления', icon: <BellIcon />, onSelect: openNotifications },
     ...menuItems,
   ]
+
+  // Клавиши на ПК: Ctrl+N — новая подписка, Ctrl+1/2/3 — разделы. Не срабатывают при открытом окне.
+  useEffect(() => {
+    if (!wide) return
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || document.querySelector('dialog[open]')) return
+      const key = event.key.toLowerCase()
+      if (key === 'n' || key === 'т') {
+        event.preventDefault()
+        setEditor({ mode: 'create' })
+      } else if (subscriptions.length > 0 && (key === '1' || key === '2' || key === '3')) {
+        event.preventDefault()
+        setTab(key === '1' ? 'home' : key === '2' ? 'calendar' : 'stats')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [wide, subscriptions.length, setTab])
 
   const subscriptionList =
     visibleSubscriptions.length === 0 ? (
@@ -516,8 +537,24 @@ export default function App() {
   )
 
   return (
-    <>
-      {!bank ? (
+    <div className={styles.shell} data-wide={wide || undefined}>
+      {wide && (
+        <Sidebar
+          tab={subscriptions.length > 0 ? currentTab : null}
+          onTabChange={setTab}
+          onAdd={openCreate}
+          overdueCount={overdueCount}
+          items={moreItems}
+        />
+      )}
+      <div className={styles.content}>
+      {wide ? (
+        currentTab === 'home' && subscriptions.length > 0 ? (
+          <HomeHeader query={searchQuery} onQueryChange={setSearchQuery} badge={overdueCount} onBellClick={openNotifications} />
+        ) : (
+          <div className={styles.safeTop} aria-hidden="true" />
+        )
+      ) : !bank ? (
         <NavBar title="Подписки" menuItems={menuItems} onBellClick={openNotifications} />
       ) : currentTab === 'home' && subscriptions.length > 0 ? (
         <HomeHeader
@@ -549,6 +586,7 @@ export default function App() {
           />
         ) : bank ? (
           <>
+            <div className={styles.overview}>
             <SpendHero
               subscriptions={subscriptions}
               today={today}
@@ -563,12 +601,14 @@ export default function App() {
               onOpen={openEdit}
               onShowAll={() => setTab('calendar')}
             />
+            </div>
             {backupReminder}
             {subscriptionList}
           </>
         ) : (
           <>
             {backupReminder}
+            <div className={styles.overview}>
             <SummaryBar
               subscriptions={subscriptions}
               today={today}
@@ -577,13 +617,15 @@ export default function App() {
               onToggleHidden={() => setHideAmounts((value) => !value)}
             />
             <NextPayment subscriptions={subscriptions} today={today} hidden={hideAmounts} onOpen={openEdit} />
+            </div>
             {subscriptions.length >= 6 && <SearchField value={searchQuery} onChange={setSearchQuery} />}
             {subscriptionList}
           </>
         )}
       </main>
 
-      {bank ? (
+      </div>
+      {wide ? null : bank ? (
         <TabBar tab={currentTab} empty={subscriptions.length === 0} onTabChange={setTab} onAdd={openCreate} />
       ) : (
         <BottomBar tab={subscriptions.length > 0 ? currentTab : null} onTabChange={setTab} onAdd={openCreate} />
@@ -660,6 +702,6 @@ export default function App() {
           void handleRestoreFile(event)
         }}
       />
-    </>
+    </div>
   )
 }

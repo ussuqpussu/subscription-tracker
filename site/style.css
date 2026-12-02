@@ -122,3 +122,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   .top nav a:not(.nav-app) { display: none; }
   .cta .btn { flex: 1 1 100%; }
 }
+
+.w7 { font-size: 15px; color: var(--muted); }
+.w7:hover { color: var(--text); }

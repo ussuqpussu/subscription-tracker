@@ -72,6 +72,8 @@
 }
 
 .row[data-destructive='true'] .icon {
+  /* Chrome 108 (Windows 7) не знает color-mix: простой цвет вместо смеси */
+  background: var(--fill);
   background: color-mix(in srgb, var(--red) 16%, transparent);
   color: var(--text-red);
 }

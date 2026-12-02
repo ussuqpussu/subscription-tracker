@@ -47,7 +47,7 @@ function showWindow() {
 function createWindow() {
   const area = screen.getPrimaryDisplay().workAreaSize
   win = new BrowserWindow({
-    width: Math.min(460, area.width), height: Math.min(860, area.height), minWidth: 360, minHeight: 560,
+    width: Math.min(1200, area.width), height: Math.min(800, area.height), minWidth: 380, minHeight: 560,
     backgroundColor: '#000000', title: 'Подписки', autoHideMenuBar: true, icon: ICON,
     show: !process.argv.includes('--hidden'),
     webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.cjs') },
