@@ -27,7 +27,8 @@ export async function getNativeNotificationState(): Promise<NativeState> {
 async function ensurePermission(): Promise<NativeState> {
   let { display } = await LocalNotifications.checkPermissions()
   if (display === 'prompt' || display === 'prompt-with-rationale') {
-    ;({ display } = await LocalNotifications.requestPermissions())
+    const requested = await LocalNotifications.requestPermissions()
+    display = requested.display
   }
   if (display === 'denied') return 'denied'
   return display === 'granted' ? 'on' : 'off'
