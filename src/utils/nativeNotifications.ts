@@ -66,19 +66,41 @@ export async function syncNativeNotifications(
   const state = await getNativeNotificationState()
   if (state !== 'on') return
 
-  await cancelManagedNotifications()
   const reminders = buildPushReminders(subscriptions, now, settings)
-  if (reminders.length === 0) return
+  const pending = await LocalNotifications.getPending()
+  const managed = pending.notifications.filter((notification) => notification.extra?.source === NOTIFICATION_SOURCE)
 
-  await LocalNotifications.schedule({
-    notifications: reminders.map((reminder) => ({
-      id: notificationId(reminder.tag),
-      title: reminder.title,
-      body: reminder.body,
-      schedule: { at: new Date(reminder.at), allowWhileIdle: true },
-      extra: { source: NOTIFICATION_SOURCE, tag: reminder.tag },
-    })),
+  // Несколько подписок с одним временем объединяем: Android ограничивает частоту
+  // exact-alarms в режиме Doze, поэтому один общий сигнал надёжнее пачки одновременных.
+  const groups = new Map<number, typeof reminders>()
+  for (const reminder of reminders) {
+    const group = groups.get(reminder.at) ?? []
+    group.push(reminder)
+    groups.set(reminder.at, group)
+  }
+
+  const scheduled = [...groups.entries()].map(([at, items]) => {
+    const title = items.length === 1 ? items[0].title : `Напоминания о подписках · ${items.length}`
+    const lines = items.slice(0, 4).map((item) => `${item.title}: ${item.body}`)
+    if (items.length > 4) lines.push(`И ещё ${items.length - 4}`)
+    const tag = items.map((item) => item.tag).sort().join('|')
+    return {
+      id: notificationId(tag),
+      title,
+      body: lines.join(' · ').slice(0, 500),
+      schedule: { at: new Date(at), allowWhileIdle: true },
+      extra: { source: NOTIFICATION_SOURCE, tag },
+    }
   })
+
+  // Сначала успешно ставим новое расписание и только затем удаляем устаревшие сигналы.
+  // Если Android отклонит schedule(), старые напоминания останутся на месте.
+  if (scheduled.length > 0) await LocalNotifications.schedule({ notifications: scheduled })
+  const keep = new Set(scheduled.map(({ id }) => id))
+  const obsolete = managed.filter(({ id }) => !keep.has(id))
+  if (obsolete.length > 0) {
+    await LocalNotifications.cancel({ notifications: obsolete.map(({ id }) => ({ id })) })
+  }
 }
 
 export async function enableNativeNotifications(
@@ -106,12 +128,14 @@ export async function sendNativeTestNotification(): Promise<void> {
   if (!Capacitor.isNativePlatform()) throw new Error('Нативные уведомления доступны только в приложении.')
   const state = await ensurePermission()
   if (state !== 'on') throw new Error('Разрешите системные уведомления в настройках Android.')
+  const exactAlarmGranted = await ensureExactAlarmPermission()
+  if (!exactAlarmGranted) throw new Error('Разрешите «Будильники и напоминания» в настройках Android.')
   await LocalNotifications.schedule({
     notifications: [{
       id: 2147483000,
       title: 'Подписки',
       body: 'Системные уведомления работают.',
-      schedule: { at: new Date(Date.now() + 1500) },
+      schedule: { at: new Date(Date.now() + 1500), allowWhileIdle: true },
       extra: { source: NOTIFICATION_SOURCE, tag: 'test' },
     }],
   })
