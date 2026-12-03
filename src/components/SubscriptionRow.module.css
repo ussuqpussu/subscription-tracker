@@ -103,11 +103,12 @@
   background: transparent;
   color: inherit;
   text-align: left;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s var(--ease-out);
 }
 
 .main:active {
   background: var(--fill);
+  transform: scale(0.985);
 }
 
 .main:focus-visible {

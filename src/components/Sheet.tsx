@@ -1,4 +1,5 @@
-import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { iosStandalone, reduced, useHistoryLayer } from '../utils/motion'
 import { animateSpring, DRAWER_SPRING, rubberband } from '../utils/spring'
 import styles from './Sheet.module.css'
 
@@ -42,19 +43,67 @@ export function Sheet({ open, onClose, labelledBy, children, variant = 'sheet' }
   const dragRef = useRef<Drag | null>(null)
   const cancelSpringRef = useRef<(() => void) | null>(null)
   const currentTranslateRef = useRef(0)
+  // Пока окно уезжает, показываем последнее открытое содержимое, а не пустое.
+  const [closing, setClosing] = useState(false)
+  const lastChildren = useRef(children)
+  if (open) lastChildren.current = children
+  /** Окно уже убрано пальцем или системным свайпом iPhone: анимация закрытия не нужна. */
+  const skipExit = useRef(false)
+  const exitRef = useRef<Animation | null>(null)
+  /** Окно на экране (showModal сделан, close ещё нет). Пока оно уезжает, содержимое должно оставаться. */
+  const shownRef = useRef(false)
+  const [, rerender] = useState(0)
+
+  // «Назад» на Android и свайп назад на iPhone закрывают окно, а не приложение.
+  useHistoryLayer(open, (fromHistory) => {
+    if (fromHistory && iosStandalone()) skipExit.current = true
+    onClose()
+  })
 
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
     // StrictMode вызывает эффект дважды: showModal на уже открытом окне бросает исключение.
+    if (open && exitRef.current) {
+      // Открыли снова, пока окно уезжало: возвращаем его на место.
+      exitRef.current.cancel()
+      exitRef.current = null
+      setClosing(false)
+    }
     if (open && !dialog.open) {
       currentTranslateRef.current = 0
+      skipExit.current = false
+      setClosing(false)
+      shownRef.current = true
       dialog.showModal()
       dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     } else if (!open && dialog.open) {
-      dialog.close()
+      const surface = surfaceRef.current
+      if (skipExit.current || reduced() || !surface?.animate) {
+        shownRef.current = false
+        dialog.close()
+        rerender((n) => n + 1)
+        return
+      }
+      // Окно уезжает вниз (на широком экране и у подтверждения — гаснет), затем закрывается.
+      setClosing(true)
+      const slide = variant === 'sheet' && !matchMedia('(min-width: 640px)').matches
+      const from = getComputedStyle(surface).transform
+      const frames = slide
+        ? [{ transform: from === 'none' ? 'translateY(0)' : from }, { transform: 'translateY(100%)' }]
+        : [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.96)' }]
+      const anim = surface.animate(frames, { duration: slide ? 260 : 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' })
+      exitRef.current = anim
+      const done = () => {
+        if (exitRef.current !== anim) return
+        exitRef.current = null
+        shownRef.current = false
+        if (dialogRef.current?.open) dialogRef.current.close()
+        setClosing(false)
+      }
+      anim.finished.then(done, () => undefined)
     }
-  }, [open])
+  }, [open, variant])
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const surface = surfaceRef.current
@@ -114,7 +163,7 @@ export function Sheet({ open, onClose, labelledBy, children, variant = 'sheet' }
       },
       onDone: () => {
         cancelSpringRef.current = null
-        if (dismiss) onClose()
+        if (dismiss) { skipExit.current = true; onClose() }
         else surface.style.transform = ''
       },
     })
@@ -125,19 +174,21 @@ export function Sheet({ open, onClose, labelledBy, children, variant = 'sheet' }
       ref={dialogRef}
       className={styles.dialog}
       data-variant={variant}
+      data-closing={closing || undefined}
       aria-labelledby={labelledBy}
       onCancel={(event) => {
         event.preventDefault()
         onClose()
       }}
       onClose={() => {
-        if (open) onClose()
+        if (open) { skipExit.current = true; onClose() }
       }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      {open ? (
+      {/* eslint-disable-next-line react-hooks/refs -- содержимое держим, пока окно ещё на экране */}
+      {open || closing || shownRef.current ? (
         <div
           ref={surfaceRef}
           className={`glass-thick ${styles.surface}`}
@@ -147,7 +198,7 @@ export function Sheet({ open, onClose, labelledBy, children, variant = 'sheet' }
           onPointerCancel={handlePointerEnd}
         >
           {variant === 'sheet' && <span className={styles.grabber} data-sheet-grabber aria-hidden="true" />}
-          {children}
+          {open ? children : lastChildren.current}
         </div>
       ) : null}
     </dialog>

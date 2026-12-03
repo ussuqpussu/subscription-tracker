@@ -30,6 +30,10 @@ if (!isNativeApp()) registerSW({ immediate: true })
 // Просим браузер не вытеснять localStorage при нехватке места. Отказ не критичен.
 navigator.storage?.persist?.().catch(() => undefined)
 
+// Строки списка появляются по очереди только при запуске.
+document.documentElement.classList.add('intro')
+window.setTimeout(() => document.documentElement.classList.remove('intro'), 1200)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

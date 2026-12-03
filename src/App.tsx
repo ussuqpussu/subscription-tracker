@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import styles from './App.module.css'
+import { captureRows, playRows, reduced } from './utils/motion'
 import { AppearanceSheet } from './components/AppearanceSheet'
 import { BackupReminder } from './components/BackupReminder'
 import { BottomBar, type AppTab } from './components/BottomBar'
@@ -292,6 +293,7 @@ export default function App() {
   const handleMarkPaid = (subscription: Subscription) => {
     const previousPaidThrough = subscription.paidThrough
     const nextDue = getDueDate(markPaid(subscription))
+    captureRows()
     dispatch({ type: 'markPaid', id: subscription.id })
     showToast(`«${subscription.name}» оплачена. Следующий платёж — ${formatDate(nextDue, today)}.`, {
       actionLabel: 'Отменить',
@@ -372,6 +374,9 @@ export default function App() {
     })
   }
 
+  // Строки плавно переезжают после «Оплачено» и удаления.
+  useLayoutEffect(() => { playRows() }, [subscriptions])
+
   const requestDelete = (subscription: Subscription) => {
     setConfirm({
       title: `Удалить «${subscription.name}»?`,
@@ -379,6 +384,7 @@ export default function App() {
       confirmLabel: 'Удалить',
       destructive: true,
       onConfirm: () => {
+        captureRows()
         dispatch({ type: 'delete', id: subscription.id })
         setEditor(null)
         showToast('Подписка удалена.')
@@ -491,6 +497,15 @@ export default function App() {
   // «Ещё» есть только в новом оформлении и только в узком окне: на ПК всё это в боковой панели.
   const currentTab: AppTab = (!bank || wide) && tab === 'more' ? 'home' : tab
   const showEmpty = subscriptions.length === 0 && !(bank && currentTab === 'more')
+
+  // Смена вкладки: новое содержимое проявляется с лёгким подъёмом.
+  const mainRef = useRef<HTMLElement>(null)
+  const firstTab = useRef(true)
+  useLayoutEffect(() => {
+    if (firstTab.current) { firstTab.current = false; return }
+    if (reduced() || !mainRef.current?.animate) return
+    mainRef.current.animate([{ opacity: 0, top: '8px' }, { opacity: 1, top: '0px' }], { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+  }, [currentTab])
   const moreItems: MenuItem[] = [
     { id: 'notifications', label: 'Уведомления', icon: <BellIcon />, onSelect: openNotifications },
     ...menuItems,
@@ -567,7 +582,7 @@ export default function App() {
         <div className={styles.safeTop} aria-hidden="true" />
       )}
 
-      <main className={styles.main} data-tab={showEmpty ? 'empty' : currentTab}>
+      <main ref={mainRef} className={styles.main} data-tab={showEmpty ? 'empty' : currentTab}>
         {showEmpty ? (
           <EmptyState variant="empty" onAction={openCreate} />
         ) : bank && currentTab === 'more' ? (

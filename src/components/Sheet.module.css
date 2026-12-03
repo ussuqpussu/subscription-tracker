@@ -103,3 +103,18 @@
     opacity: 0;
   }
 }
+
+/* Закрытие: фон гаснет, пока окно уезжает (см. Sheet.tsx). */
+.dialog[data-closing]::backdrop {
+  animation: fade-out 0.26s ease forwards;
+}
+
+.dialog[data-closing] {
+  pointer-events: none;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}

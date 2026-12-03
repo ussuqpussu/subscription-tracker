@@ -180,7 +180,7 @@ export function SubscriptionRow({
   }
 
   return (
-    <li className={styles.row} data-lamp={lamp}>
+    <li className={styles.row} data-lamp={lamp} data-key={subscription.id}>
       {needsPayment && (
         <button
           type="button"

@@ -108,3 +108,33 @@ html[data-input='pointer'] :focus-visible * {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Анимации (см. utils/motion.ts) ---------- */
+/* Значок активной вкладки чуть «подпрыгивает» при выборе. */
+nav [aria-current='page'] svg {
+  animation: tab-pop 0.3s var(--ease-out);
+}
+
+@keyframes tab-pop {
+  40% {
+    transform: scale(1.14);
+  }
+}
+
+/* Первый запуск: строки появляются по очереди. */
+html.intro main li[data-key] {
+  animation: row-in 0.36s var(--ease-out) backwards;
+}
+
+html.intro main li[data-key]:nth-child(2) { animation-delay: 0.03s; }
+html.intro main li[data-key]:nth-child(3) { animation-delay: 0.06s; }
+html.intro main li[data-key]:nth-child(4) { animation-delay: 0.09s; }
+html.intro main li[data-key]:nth-child(5) { animation-delay: 0.12s; }
+html.intro main li[data-key]:nth-child(n + 6) { animation-delay: 0.15s; }
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
