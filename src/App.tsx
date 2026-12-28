@@ -380,14 +380,22 @@ export default function App() {
   const requestDelete = (subscription: Subscription) => {
     setConfirm({
       title: `Удалить «${subscription.name}»?`,
-      message: 'Подписка исчезнет из списка. Это действие нельзя отменить.',
+      message: 'Подписка исчезнет из списка вместе с историей платежей.',
       confirmLabel: 'Удалить',
       destructive: true,
       onConfirm: () => {
+        const index = subscriptions.findIndex((item) => item.id === subscription.id)
+        const removed = subscriptions[index]
         captureRows()
         dispatch({ type: 'delete', id: subscription.id })
         setEditor(null)
-        showToast('Подписка удалена.')
+        showToast(`«${subscription.name}» удалена.`, removed && {
+          actionLabel: 'Отменить',
+          onAction: () => {
+            captureRows()
+            dispatch({ type: 'restore', subscription: removed, index })
+          },
+        })
       },
     })
   }
@@ -537,7 +545,6 @@ export default function App() {
         subscriptions={visibleSubscriptions}
         today={today}
         onEdit={openEdit}
-        onExport={handleExport}
         onMarkPaid={handleMarkPaid}
         onDelete={requestDelete}
         onFilters={() => setFiltersOpen(true)}
@@ -677,6 +684,7 @@ export default function App() {
         onClose={() => setFiltersOpen(false)}
         subscriptions={subscriptions}
         rates={rates}
+        today={today}
         status={statusFilter}
         onStatusChange={setStatusFilter}
         categories={categories}

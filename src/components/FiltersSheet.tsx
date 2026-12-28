@@ -26,6 +26,7 @@ interface FiltersSheetProps {
   onClose: () => void
   subscriptions: readonly Subscription[]
   rates: Rates | null
+  today: Date
   status: StatusFilter
   onStatusChange: (status: StatusFilter) => void
   categories: readonly string[]
@@ -40,6 +41,7 @@ export function FiltersSheet({
   onClose,
   subscriptions,
   rates,
+  today,
   status,
   onStatusChange,
   categories,
@@ -47,7 +49,7 @@ export function FiltersSheet({
   onCategoryChange,
   onReset,
 }: FiltersSheetProps) {
-  const amounts = new Map(getCategoryShares(subscriptions, rates).map((share) => [share.category, share.amount]))
+  const amounts = new Map(getCategoryShares(subscriptions, rates, today).map((share) => [share.category, share.amount]))
   const matching = (value: string | null) => filterSubscriptions(subscriptions, { status, category: value })
   // В строке категории показываем логотипы первых подписок из неё.
   const logosFor = (value: string | null) => matching(value).slice(0, MAX_LOGOS)

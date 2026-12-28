@@ -40,7 +40,14 @@ describe('курсы ЦБ', () => {
   })
 })
 
+const today = new Date(2026, 8, 17)
+
 describe('траты в месяц в рублях', () => {
+  it('пробные периоды считает отдельно, последний день ещё бесплатный', () => {
+    const list = [sub({ id: 'a', price: 300 }), sub({ id: 'b', price: 499, trialUntil: '2026-09-17' }), sub({ id: 'c', price: 50, trialUntil: '2026-09-16' })]
+    expect(getMonthlyTotalRub(list, null, today)).toMatchObject({ amount: 350, trial: 499 })
+  })
+
   const items = [
     sub({ id: 'r', price: 299 }),
     sub({ id: 'u', price: 10, currency: 'USD' }),
@@ -49,16 +56,16 @@ describe('траты в месяц в рублях', () => {
   ]
 
   it('пересчитывает другие валюты по курсу', () => {
-    const total = getMonthlyTotalRub(items, rates)
+    const total = getMonthlyTotalRub(items, rates, today)
     expect(total.amount).toBeCloseTo(299 + 845 + 19)
     expect(total).toMatchObject({ converted: true, missing: [] })
   })
 
   it('без курса считает только рубли и называет пропущенные валюты', () => {
-    expect(getMonthlyTotalRub(items, null)).toEqual({ amount: 299, converted: true, missing: ['USD', 'KZT'] })
+    expect(getMonthlyTotalRub(items, null, today)).toEqual({ amount: 299, trial: 0, converted: true, missing: ['USD', 'KZT'] })
   })
 
   it('только рублёвые подписки — без пересчёта', () => {
-    expect(getMonthlyTotalRub([sub({ id: 'r' })], null)).toEqual({ amount: 100, converted: false, missing: [] })
+    expect(getMonthlyTotalRub([sub({ id: 'r' })], null, today)).toEqual({ amount: 100, trial: 0, converted: false, missing: [] })
   })
 })

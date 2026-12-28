@@ -159,6 +159,11 @@ export function getMonthlyEquivalent(subscription: Subscription): number {
   }
 }
 
+/** Идёт пробный период: денег ещё не берут. */
+export function isOnTrial(subscription: Subscription, today: Date): boolean {
+  return subscription.trialUntil !== undefined && getDaysUntil(subscription.trialUntil, today) >= 0
+}
+
 export function countOverdue(subscriptions: readonly Subscription[], today: Date): number {
   return subscriptions.filter((item) => getLamp(item, today) === 'red').length
 }

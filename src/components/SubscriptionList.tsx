@@ -7,7 +7,6 @@ interface SubscriptionListProps {
   subscriptions: readonly Subscription[]
   today: Date
   onEdit: (subscription: Subscription) => void
-  onExport: (subscription: Subscription) => void
   onMarkPaid: (subscription: Subscription) => void
   onDelete: (subscription: Subscription) => void
   onFilters: () => void
@@ -19,7 +18,6 @@ export function SubscriptionList({
   subscriptions,
   today,
   onEdit,
-  onExport,
   onMarkPaid,
   onDelete,
   onFilters,
@@ -49,7 +47,6 @@ export function SubscriptionList({
             subscription={subscription}
             today={today}
             onEdit={onEdit}
-            onExport={onExport}
             onMarkPaid={onMarkPaid}
             onDelete={onDelete}
           />

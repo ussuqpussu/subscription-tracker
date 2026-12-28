@@ -5,6 +5,7 @@ export type SubscriptionsAction =
   | { type: 'add'; subscription: Subscription; today: Date }
   | { type: 'update'; subscription: Subscription; today: Date }
   | { type: 'delete'; id: string }
+  | { type: 'restore'; subscription: Subscription; index: number }
   | { type: 'markPaid'; id: string }
   | { type: 'setPaidThrough'; id: string; paidThrough: string | undefined }
   | { type: 'replaceAll'; subscriptions: Subscription[] }
@@ -37,6 +38,10 @@ export function subscriptionsReducer(
       )
     case 'delete':
       return state.filter((item) => item.id !== action.id)
+    case 'restore':
+      // Отмена удаления: на прежнее место и без изменений. Если запись уже вернулась синхронизацией, не задваиваем.
+      if (state.some((item) => item.id === action.subscription.id)) return state
+      return [...state.slice(0, action.index), action.subscription, ...state.slice(action.index)]
     case 'markPaid':
       return updateById(state, action.id, markPaid)
     case 'setPaidThrough':

@@ -537,7 +537,7 @@ function FormContent({
             onChange={(value) => update('reminders', value)}
           />
         </Group>
-        <p className={styles.hint}>Сработают в календаре после экспорта в .ics.</p>
+        <p className={styles.hint}>Придут уведомлением, если оно включено в «Уведомлениях». Попадут и в файл .ics для календаря.</p>
 
         <Group title="Заметки" titleId={id('notes-title')}>
           <textarea

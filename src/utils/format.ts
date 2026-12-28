@@ -43,6 +43,11 @@ export function formatDate(date: Date, today: Date = new Date()): string {
     : fullDateFormatter.format(date)
 }
 
+/** «2 января» без года. */
+export function formatDayMonth(date: Date): string {
+  return dayMonthFormatter.format(date)
+}
+
 const monthYearFormatter = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' })
 
 /** «сентябрь 2026 г.» — заголовок месяца в календаре. */

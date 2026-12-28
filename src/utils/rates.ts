@@ -3,7 +3,7 @@
  * Источник — зеркало ЦБ cbr-xml-daily.ru: официальный сайт ЦБ не отдаёт заголовки CORS.
  */
 import type { Currency, Subscription } from '../types'
-import { getMonthlyEquivalent, isActive } from './subscriptionUtils'
+import { getMonthlyEquivalent, isActive, isOnTrial } from './subscriptionUtils'
 
 export const RATES_URL = 'https://www.cbr-xml-daily.ru/daily_json.js'
 /** Курс ЦБ меняется раз в рабочий день; чаще двух раз в сутки не спрашиваем. */
@@ -53,6 +53,8 @@ export function normalizeRates(value: unknown): Rates | null {
 }
 
 export interface RubTotal {
+  /** Сколько добавится в месяц, когда закончатся пробные периоды. В amount не входит. */
+  trial: number
   /** Траты в месяц в рублях. Без курса — только рублёвые подписки. */
   amount: number
   /** Есть активные подписки в других валютах. */
@@ -67,13 +69,18 @@ export function convertToRub(amount: number, currency: Currency, rates: Rates | 
   return rates ? amount * rates.rub[currency] : null
 }
 
-export function getMonthlyTotalRub(subscriptions: readonly Subscription[], rates: Rates | null): RubTotal {
+export function getMonthlyTotalRub(subscriptions: readonly Subscription[], rates: Rates | null, today: Date): RubTotal {
   let amount = 0
+  let trial = 0
   let converted = false
   const missing = new Set<Exclude<Currency, 'RUB'>>()
   for (const item of subscriptions) {
     if (!isActive(item)) continue
     const monthly = getMonthlyEquivalent(item)
+    if (isOnTrial(item, today)) {
+      trial += convertToRub(monthly, item.currency, rates) ?? 0
+      continue
+    }
     if (item.currency === 'RUB') {
       amount += monthly
       continue
@@ -82,5 +89,5 @@ export function getMonthlyTotalRub(subscriptions: readonly Subscription[], rates
     if (rates) amount += monthly * rates.rub[item.currency]
     else missing.add(item.currency)
   }
-  return { amount, converted, missing: FOREIGN.filter((code) => missing.has(code)) }
+  return { amount, trial, converted, missing: FOREIGN.filter((code) => missing.has(code)) }
 }

@@ -20,7 +20,7 @@ interface SummaryBarProps {
 /** Главная карточка: траты в месяц по активным подпискам в рублях, годовая сумма и счётчики. */
 export function SummaryBar({ subscriptions, today, rates, hidden, onToggleHidden }: SummaryBarProps) {
   const active = subscriptions.filter(isActive)
-  const total = getMonthlyTotalRub(subscriptions, rates)
+  const total = getMonthlyTotalRub(subscriptions, rates, today)
   const overdueCount = countOverdue(subscriptions, today)
   const foreignSymbols = [...new Set(active.filter((item) => item.currency !== 'RUB').map((item) => item.currency))]
     .map((currency) => CURRENCY_SYMBOLS[currency])
@@ -75,6 +75,11 @@ export function SummaryBar({ subscriptions, today, rates, hidden, onToggleHidden
         )}
       </div>
 
+      {total.trial > 0 && (
+        <p className={styles.note}>
+          Ещё <Amount amount={total.trial} currency="RUB" hidden={hidden} /> в месяц, когда закончатся пробные периоды.
+        </p>
+      )}
       {note && <p className={styles.note}>{note}</p>}
     </section>
   )

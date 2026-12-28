@@ -23,7 +23,7 @@ interface StatsViewProps {
 /** Статистика: на что уходят деньги, сколько оплачено и что стоит проверить. */
 export function StatsView({ subscriptions, today, rates, uiStyle = 'glass' }: StatsViewProps) {
   const bank = uiStyle === 'bank'
-  const shares = getCategoryShares(subscriptions, rates)
+  const shares = getCategoryShares(subscriptions, rates, today)
   const tips = getTips(subscriptions, today, rates)
   const monthStart = makeDate(today.getFullYear(), today.getMonth(), 1)
   const yearStart = makeDate(today.getFullYear(), 0, 1)
@@ -57,10 +57,10 @@ export function StatsView({ subscriptions, today, rates, uiStyle = 'glass' }: St
                   Траты за {formatMonthYear(today).split(' ')[0].toLowerCase()}
                 </h3>
                 <p className={`tabular ${styles.summaryValue}`}>
-                  {formatMoney(getMonthlyTotalRub(subscriptions, rates).amount, 'RUB')}
+                  {formatMoney(getMonthlyTotalRub(subscriptions, rates, today).amount, 'RUB')}
                 </p>
                 <p className={styles.summaryNote}>
-                  {formatMoney(getMonthlyTotalRub(subscriptions, rates).amount * 12, 'RUB')} в год ·{' '}
+                  {formatMoney(getMonthlyTotalRub(subscriptions, rates, today).amount * 12, 'RUB')} в год ·{' '}
                   {subscriptions.filter(isActive).length} активных
                 </p>
                 {segments.length > 0 && (

@@ -29,7 +29,7 @@ describe('доли категорий', () => {
       sub({ id: '3', price: 100 }),
       sub({ id: '4', price: 900, category: 'Кино', status: 'paused' }),
     ]
-    expect(getCategoryShares(items, rates)).toEqual([
+    expect(getCategoryShares(items, rates, today)).toEqual([
       { category: 'Работа', amount: 400, share: 0.5 },
       { category: 'Кино', amount: 300, share: 0.375 },
       { category: NO_CATEGORY, amount: 100, share: 0.125 },
@@ -38,7 +38,7 @@ describe('доли категорий', () => {
 
   it('без курса считает только рублёвые', () => {
     const items = [sub({ id: '1', price: 200, category: 'Кино' }), sub({ id: '2', price: 5, currency: 'USD' })]
-    expect(getCategoryShares(items, null)).toEqual([{ category: 'Кино', amount: 200, share: 1 }])
+    expect(getCategoryShares(items, null, today)).toEqual([{ category: 'Кино', amount: 200, share: 1 }])
   })
 })
 
@@ -75,6 +75,13 @@ describe('подсказки', () => {
     expect(tips[0].text).toContain('Просрочено платежей: 1')
     expect(tips[1].text).toContain('через 2 дня')
     expect(tips[2].tone).toBe('info')
+  })
+
+  it('подорожание: старая и новая цена и разница за год', () => {
+    const rise = (date: string, price: number) => sub({ id: 'p', name: 'Кинопоиск', price: 399, priceHistory: [{ date, price, currency: 'RUB' }] })
+    expect(getTips([rise('2026-09-01', 299)], today, rates)[0].text.replace(/\s/g, ' ')).toBe('«Кинопоиск» подорожала: 299 ₽ → 399 ₽. Это +1 200 ₽ в год.')
+    expect(getTips([rise('2026-09-01', 499)], today, rates)).toEqual([])
+    expect(getTips([rise('2026-01-01', 299)], today, rates)).toEqual([])
   })
 
   it('без поводов подсказок нет', () => {

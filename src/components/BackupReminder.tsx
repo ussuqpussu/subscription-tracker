@@ -6,6 +6,9 @@ interface BackupReminderProps {
   onSnooze: () => void
 }
 
+/** iPad с iOS 13+ представляется как Mac, его выдаёт сенсорный экран. */
+const onIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+
 /** Напоминание о резервной копии: данные живут только на устройстве и пропадут вместе с иконкой. */
 export function BackupReminder({ onBackup, onSnooze }: BackupReminderProps) {
   return (
@@ -14,7 +17,8 @@ export function BackupReminder({ onBackup, onSnooze }: BackupReminderProps) {
         Данные только на этом устройстве
       </h2>
       <p className={styles.text}>
-        iOS удалит подписки, если убрать иконку с экрана «Домой». Сохраните копию или включите синхронизацию.
+        {onIphone() ? 'iOS удалит подписки, если убрать иконку с экрана «Домой».' : 'Если удалить приложение или его данные, подписки пропадут.'}{' '}
+        Сохраните копию или включите синхронизацию.
       </p>
       <div className={styles.actions}>
         <button type="button" className="button button-primary" onClick={onBackup}>

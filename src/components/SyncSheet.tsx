@@ -87,7 +87,7 @@ export function SyncSheet({ open, onClose, state, busy, message, onConnect, onDi
                     Выключить на этом устройстве
                   </button>
                 </div>
-                <p className={styles.hint}>Подписки останутся на телефоне, обмен с сервером прекратится.</p>
+                <p className={styles.hint}>Подписки останутся на этом устройстве, обмен с сервером прекратится.</p>
               </section>
             </>
           ) : (

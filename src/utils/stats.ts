@@ -3,12 +3,14 @@ import type { Subscription } from '../types'
 import { getDaysUntil, parseISODate } from './dateUtils'
 import { formatDays, formatMoney } from './format'
 import { convertToRub, type Rates } from './rates'
-import { getLamp, getMonthlyEquivalent, isActive } from './subscriptionUtils'
+import { getLamp, getMonthlyEquivalent, isActive, isOnTrial } from './subscriptionUtils'
 
 export const NO_CATEGORY = 'Без категории'
 /** Пробный период, который заканчивается в ближайшие столько дней, попадает в подсказки. */
 export const TRIAL_SOON_DAYS = 7
-export const MAX_TIPS = 4
+/** О подорожании напоминаем столько дней. */
+export const PRICE_RISE_DAYS = 120
+export const MAX_TIPS = 5
 
 export interface CategoryShare {
   category: string
@@ -18,12 +20,12 @@ export interface CategoryShare {
   share: number
 }
 
-/** Траты в месяц по категориям активных подписок, от крупной к мелкой. */
-export function getCategoryShares(subscriptions: readonly Subscription[], rates: Rates | null): CategoryShare[] {
+/** Траты в месяц по категориям активных подписок без пробных, от крупной к мелкой. */
+export function getCategoryShares(subscriptions: readonly Subscription[], rates: Rates | null, today: Date): CategoryShare[] {
   const byCategory = new Map<string, number>()
   let total = 0
   for (const item of subscriptions) {
-    if (!isActive(item)) continue
+    if (!isActive(item) || isOnTrial(item, today)) continue
     const amount = convertToRub(getMonthlyEquivalent(item), item.currency, rates)
     if (amount === null) continue
     const category = item.category.trim() || NO_CATEGORY
@@ -86,7 +88,19 @@ export function getTips(subscriptions: readonly Subscription[], today: Date, rat
     })
   }
 
-  const shares = getCategoryShares(subscriptions, rates)
+  for (const item of active) {
+    const last = item.priceHistory?.at(-1)
+    if (!last || last.currency !== item.currency || item.price <= last.price) continue
+    if (-getDaysUntil(last.date, today) > PRICE_RISE_DAYS) continue
+    const perYear = (getMonthlyEquivalent(item) - getMonthlyEquivalent({ ...item, price: last.price })) * 12
+    tips.push({
+      id: `price:${item.id}`,
+      tone: 'info',
+      text: `«${item.name}» подорожала: ${formatMoney(last.price, item.currency)} → ${formatMoney(item.price, item.currency)}. Это +${formatMoney(perYear, item.currency)} в год.`,
+    })
+  }
+
+  const shares = getCategoryShares(subscriptions, rates, today)
   const [biggest] = shares
   if (biggest && shares.length > 1 && biggest.share >= 0.4) {
     tips.push({

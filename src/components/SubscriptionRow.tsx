@@ -1,11 +1,11 @@
 import { useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import type { Subscription } from '../types'
 import { getDaysUntil, getDueDate } from '../utils/dateUtils'
-import { formatDate, formatDueText, formatMoney, formatPeriod, formatStatus } from '../utils/format'
+import { formatDate, formatDayMonth, formatDueText, formatMoney, formatPeriod, formatStatus } from '../utils/format'
 import { tapHaptic } from '../utils/haptics'
 import { animateSpring, DRAWER_SPRING, project } from '../utils/spring'
-import { getLamp } from '../utils/subscriptionUtils'
-import { CalendarPlusIcon, CheckIcon, TrashIcon } from './icons'
+import { getLamp, isOnTrial } from '../utils/subscriptionUtils'
+import { CheckIcon, TrashIcon } from './icons'
 import { Logo } from './Logo'
 import { StatusLamp } from './StatusLamp'
 import styles from './SubscriptionRow.module.css'
@@ -14,7 +14,6 @@ interface SubscriptionRowProps {
   subscription: Subscription
   today: Date
   onEdit: (subscription: Subscription) => void
-  onExport: (subscription: Subscription) => void
   onMarkPaid: (subscription: Subscription) => void
   onDelete: (subscription: Subscription) => void
 }
@@ -42,7 +41,6 @@ export function SubscriptionRow({
   subscription,
   today,
   onEdit,
-  onExport,
   onMarkPaid,
   onDelete,
 }: SubscriptionRowProps) {
@@ -59,10 +57,12 @@ export function SubscriptionRow({
   const dueDate = getDueDate(subscription)
   const dueText = active ? formatDueText(getDaysUntil(dueDate, today)) : formatStatus(subscription)
   const dateText = formatDate(dueDate, today)
+  // Год в строке нужен, только если до платежа почти год или больше: иначе дата понятна и так.
+  const shortDate = Math.abs(getDaysUntil(dueDate, today)) < 300 ? formatDayMonth(dueDate) : dateText
   const price = formatMoney(subscription.price, subscription.currency)
   const period = formatPeriod(subscription).toLowerCase()
   const needsPayment = lamp === 'yellow' || lamp === 'red'
-  const onTrial = subscription.trialUntil !== undefined && getDaysUntil(subscription.trialUntil, today) >= 0
+  const onTrial = isOnTrial(subscription, today)
 
   const label = [
     subscription.name,
@@ -232,7 +232,7 @@ export function SubscriptionRow({
             </span>
             {(active || onTrial || subscription.category) && (
               <span className={styles.meta}>
-                {[active ? dateText : '', onTrial ? 'пробный период' : '', subscription.category]
+                {[active ? shortDate : '', onTrial ? 'пробный период' : '', subscription.category]
                   .filter(Boolean)
                   .join(' · ')}
               </span>
@@ -242,15 +242,6 @@ export function SubscriptionRow({
             <span className={`tabular ${styles.price}`}>{price}</span>
             <span className={styles.period}>{period}</span>
           </span>
-        </button>
-
-        <button
-          type="button"
-          className={`icon-button ${styles.export}`}
-          aria-label={`Добавить «${subscription.name}» в календарь`}
-          onClick={() => onExport(subscription)}
-        >
-          <CalendarPlusIcon />
         </button>
 
         {needsPayment && (
